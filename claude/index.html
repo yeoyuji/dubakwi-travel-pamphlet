@@ -119,15 +119,18 @@ main{max-width:1200px;margin:auto;padding:8px 16px 40px}
 .ch h3{font-size:18px;font-weight:900}
 .ch small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4;margin-top:3px}
 .route{display:flex;flex-wrap:wrap;gap:4px 2px;align-items:center}
+.st,.sp button{max-width:100%;text-align:start}
 .st{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:5px 10px;min-height:34px;font-size:13.5px;font-weight:500}
 .ar{color:var(--or);font-weight:900;padding:0 3px}
 .lab{font-size:12.5px;color:var(--mute);font-weight:700}
 .sp{display:flex;flex-wrap:wrap;gap:5px}
 .sp button{border:1px solid var(--line);background:transparent;color:#d8d2ca;border-radius:999px;padding:4px 10px;min-height:32px;font-size:13px}
 .tip{font-size:13.5px;color:#d8d2ca;background:var(--panel2);border-radius:10px;padding:8px 11px}
+.info{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--or2)}
+.warn{font-size:13px;color:#ffd9b8;background:#3a2414;border-radius:10px;padding:8px 11px}.warn b{color:var(--or2)}
 .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 .go a{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;text-decoration:none;font-weight:900;font-size:14px;text-align:center;padding:0 10px}
-.go .n{background:var(--nv);color:#fff}.go .k2{flex-basis:100%;min-height:36px;background:transparent;border:1px solid #5a5220;color:var(--kk);font-weight:700;font-size:13px}.go .k{background:var(--kk);color:#191919}
+.go .n{background:var(--nv);color:#fff}.go .k{background:var(--kk);color:#191919}
 .nomap{font-size:12.5px;color:var(--mute)}
 details.cities{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
 details.cities summary{cursor:pointer;padding:14px 16px;font-weight:900;min-height:48px}
@@ -163,13 +166,13 @@ footer div{max-width:1200px;margin:auto}
 <button class="close" id="sclose">닫기</button>
 </div>
 </div>
-<footer><div>두바퀴 여행 팜플렛 | 행정구역은 2026년 7월 1일 기준이에요(전남광주통합특별시 출범, 인천 제물포구, 영종구, 검단구 신설). 코스 좌표는 OpenStreetMap 자료로 찾았고, 위치가 애매한 곳은 경로에서 뺐어요. 네이버, 카카오 길찾기 모두 출발지를 비워 둬서 지금 내 위치에서 출발해요. 네이버는 코스 장소를 경유지로 모두 넣었고, 카카오는 링크로 출발지를 비우면 경유지를 넣을 수 없어서 마지막 장소까지만 안내해요. 카카오로 코스 전체를 보고 싶으면 아래 작은 버튼을 눌러 주세요. 바이크는 자동차 전용도로를 못 타니 앱에서 고속도로 회피를 꼭 켜 주세요. 고갯길은 겨울에 통제될 수 있고, 카페와 명소는 출발 전에 영업 여부를 한 번 더 확인해 주세요.</div></footer>
+<footer><div>두바퀴 여행 팜플렛 | 행정구역은 2026년 7월 1일 기준이에요(전남광주통합특별시 출범, 인천 제물포구, 영종구, 서해구, 검단구 개편). 코스 좌표는 OpenStreetMap 자료로 찾았고, 위치가 애매한 곳은 경로에서 뺐어요. 네이버, 카카오 길찾기 모두 출발지를 비워 둬서 지금 내 위치에서 출발해요. 경유지는 한 번에 5곳까지라 긴 코스는 1구간, 2구간 버튼을 순서대로 눌러 주세요. 바이크는 자동차 전용도로를 못 타니 앱에서 고속도로 회피를 꼭 켜 주세요. 보령해저터널, 거가대교, 영종대교, 인천대교처럼 이륜차가 못 지나는 곳은 돌아가야 해요. 고갯길은 겨울에 통제될 수 있고, 카페와 명소는 출발 전에 영업 여부를 한 번 더 확인해 주세요.</div></footer>
 
 <script src="data.js"></script>
 <script src="routes.js"></script>
 <script>
 {
-const UPDATED = "2026.12.21";
+const UPDATED = "2026.12.22";
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const D = window.DATA, R = window.ROUTES || {};
@@ -184,7 +187,11 @@ function coursesFor(r, g) {
 const cityName = g => g[3] ? `${g[3]} ${g[0]}` : g[0];
 D.forEach(r => {
  r.pass = r.c.map(() => []);
- r.g.forEach((g, j) => coursesFor(r, g).forEach(c => r.pass[r.c.indexOf(c)].push(j)));
+ const auto = r.c.filter(c => !c[3]);
+ r.g.forEach((g, j) => {
+  const hit = coursesFor({c: auto}, g);
+  r.c.forEach((c, k) => { if (c[3] ? c[3].includes(g[0]) : hit.includes(c)) r.pass[k].push(j); });
+ });
 });
 
 // 지도 링크
@@ -193,27 +200,39 @@ function merc(lat, lng) {
  const y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) / (Math.PI / 180) * 20037508.34 / 180;
  return [x.toFixed(2), y.toFixed(2)];
 }
-const pick = (arr, n) => arr.length <= n ? arr : Array.from({length:n}, (_, i) => arr[Math.round(i * (arr.length - 1) / (n - 1))]);
-function naverRoute(pts) {
- const p = (q) => { const [x, y] = merc(q[0], q[1]); return `${x},${y},${E(q[2])},,SIMPLE_POI`; };
- const goal = pts[pts.length - 1], vias = pick(pts.slice(0, -1), 5);
- return `https://map.naver.com/p/directions/-/${p(goal)}/${vias.length ? vias.map(p).join(":") : "-"}/car`;
+// 두 지도 모두 첫 구간은 출발지를 비워서 내 위치에서 출발해요. 경유지는 최대 5곳이라 긴 코스는 구간으로 나눠요.
+function legs(pts) {
+ const out = [pts.slice(0, 6)];
+ let i = 5;
+ while (i < pts.length - 1) { out.push(pts.slice(i, i + 7)); i += 6; }
+ return out;
 }
-function kakaoTo(pts) {
- const d = pts[pts.length - 1];
- return `https://map.kakao.com/link/to/${E(d[2])},${d[0]},${d[1]}`;
+function naverRoute(leg, first) {
+ const p = q => { const [x, y] = merc(q[0], q[1]); return `${x},${y},${E(q[2])},,SIMPLE_POI`; };
+ const vias = leg.slice(first ? 0 : 1, -1);
+ return `https://map.naver.com/p/directions/${first ? "-" : p(leg[0])}/${p(leg[leg.length - 1])}/${vias.length ? vias.map(p).join(":") : "-"}/car`;
 }
-function kakaoRoute(pts) {
- const s = pts[0], d = pts[pts.length - 1], mid = pick(pts.slice(1, -1), 5);
- return `https://map.kakao.com/link/by/car/${[s, ...mid, d].map(q => `${E(q[2])},${q[0]},${q[1]}`).join("/")}`;
+function kakaoRoute(leg, first) {
+ if (!first) return `https://map.kakao.com/link/by/car/${leg.map(q => `${E(q[2])},${q[0]},${q[1]}`).join("/")}`;
+ const d = leg[leg.length - 1], a = [];
+ leg.slice(0, -1).forEach((q, i) => { const n = i ? i + 1 : ""; a.push(`vp${n}=${q[0]},${q[1]}`, `vn${n}=${E(q[2])}`); });
+ a.push(`ep=${d[0]},${d[1]}`, `en=${E(d[2])}`, "by=car");
+ return `https://m.map.kakao.com/scheme/route?${a.join("&")}`;
+}
+function routeBtns(pts) {
+ const L = legs(pts);
+ return L.map((leg, i) => {
+  const t = L.length > 1 ? ` ${i + 1}구간` : "";
+  return `<a class="n" href="${esc(naverRoute(leg, !i))}" target="_blank" rel="noopener">네이버 길찾기${t}</a><a class="k" href="${esc(kakaoRoute(leg, !i))}" target="_blank" rel="noopener">카카오 길찾기${t}</a>`;
+ }).join("");
 }
 
 // 맨 위 숫자
 {
  const nC = D.reduce((a, r) => a + r.c.length, 0), nG = D.reduce((a, r) => a + r.g.length, 0);
  const nP = D.reduce((a, r) => a + r.g.reduce((b, g) => b + g[1].split("/").length, 0), 0);
- const nCafe = D.reduce((a, r) => a + r.g.filter(g => g[2]).length, 0);
- $("stats").innerHTML = [[nC, "개 코스"], [Object.keys(R).length, "개 네비 경로"], [D.length, "개 광역자치단체"], [227, "개 기초자치단체"], [nP, "곳 들를 만한 곳"], [UPDATED, "업데이트 (행정구역 2026.7.1 기준)"]]
+ const nCafe = D.reduce((a, r) => a + r.g.reduce((b, g) => b + g[2].split("/").filter(Boolean).length, 0), 0);
+ $("stats").innerHTML = [[nC, "개 코스"], [Object.keys(R).length, "개 네비 경로"], [227, "개 기초자치단체"], [nP, "곳 들를 만한 곳"], [nCafe, "곳 카페"], [UPDATED, "업데이트 (행정구역 2026.7.1 기준)"]]
   .map(x => `<div><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("");
 }
 
@@ -228,7 +247,7 @@ function render() {
   if (filt !== "all" && filt !== String(i)) return;
   const idx = r.c.map((c, k) => k).filter(k => {
    const c = r.c[k], names = r.pass[k].map(j => cityName(r.g[j])).join(" ");
-   return has(r.n + c.join(" ") + names);
+   return has(r.n + c.slice(0, 3).join(" ") + names + Object.values(c[4] || {}).flat().join(" "));
   });
   const cityHit = r.g.map((g, j) => j).filter(j => has(r.n + r.g[j].join(" ")));
   if (q && !idx.length && !cityHit.length) return;
@@ -246,16 +265,18 @@ function card(r, i, k) {
  const c = r.c[k], pts = R[r.s + "|" + c[0]];
  const cities = r.pass[k].map(j => r.g[j]);
  const stops = c[1].split(" > ");
- const extra = [];
- cities.forEach(g => g[1].split("/").forEach(s => { if (!stops.some(st => st.includes(s) || s.includes(st)) && extra.length < 4 && !extra.some(e => e[0] === s)) extra.push([s, g]); }));
+ const m = c[4] || {}, extra = (m.s || []).map(x => [x.replace(/\([^)]*\)/g, "").split(/, | - /)[0].trim(), cities[0]]).filter(x => x[0].length > 2);
+ if (!extra.length) cities.forEach(g => g[1].split("/").forEach(x => { if (!stops.some(st => st.includes(x) || x.includes(st)) && extra.length < 4 && !extra.some(e => e[0] === x)) extra.push([x, g]); }));
+ const info = [m.d && `거리 ${m.d}`, m.lv && `난이도 ${m.lv}`, m.se && `추천 시기 ${m.se}`].filter(Boolean);
  const q0 = r.s === "전남광주" || r.s === "세종" || r.s === "제주" ? "" : r.s + " ";
  return `<article class="card" id="k${i}-${k}">
 <div class="ch"><span class="num">${k + 1}</span><div><h3>${esc(c[0])}</h3><small>${esc(r.n)}<br>지나는 행정구역: ${esc(cities.map(cityName).join(", ") || r.s)}</small></div></div>
 <div class="route">${stops.map((s, n) => `${n ? '<span class="ar">›</span>' : ""}<button class="st" data-q="${esc(q0 + s)}" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div>
-${extra.length ? `<div><div class="lab">들를 만한 장소 ${extra.length}곳</div><div class="sp">${extra.map(([s, g]) => `<button data-q="${esc(cityName(g) + " " + s)}" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>` : ""}
-<div class="tip">${esc(c[2])}</div>
-<div class="go">${pts && pts.length >= 2
- ? `<a class="n" href="${esc(naverRoute(pts))}" target="_blank" rel="noopener">네이버 길찾기</a><a class="k" href="${esc(kakaoTo(pts))}" target="_blank" rel="noopener">카카오 길찾기</a><a class="k2" href="${esc(kakaoRoute(pts))}" target="_blank" rel="noopener">카카오 전체 코스 경로 (첫 장소에서 출발)</a>`
+${extra.length ? `<div><div class="lab">들를 만한 장소 ${extra.length}곳</div><div class="sp">${extra.map(([s, g]) => `<button data-q="${esc((g ? cityName(g) : r.s) + " " + s)}" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>` : ""}
+${info.length ? `<div class="info">${info.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+<div class="tip">${esc(c[2])}${m.rn ? `<br>${esc(m.rn)}` : ""}</div>
+${m.w ? `<div class="warn"><b>주의</b> ${esc(m.w)}</div>` : ""}
+<div class="go">${pts && pts.length ? routeBtns(pts)
  : `<span class="nomap">이 코스는 정확한 좌표를 못 찾아서 경로 버튼이 없어요. 장소를 눌러 하나씩 찾아 주세요.</span>`}</div>
 </article>`;
 }
@@ -264,7 +285,7 @@ function city(r, i, j) {
  return `<div class="city" id="c${i}-${j}"><h4>${esc(nm)}</h4>
 ${ks.length ? `<div class="pass">지나가는 코스: ${ks.map(k => `<a href="#k${i}-${k}">${esc(r.c[k][0])}</a>`).join(", ")}</div>` : ""}
 <div class="sp">${g[1].split("/").map(s => `<button data-q="${esc(nm + " " + s)}" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div>
-<div class="cafe">카페 ${g[2] ? `<span class="sp"><button data-q="${esc(nm + " " + g[2])}" data-t="${esc(g[2])}">${esc(g[2])}</button></span>` : ""}<span class="sp"><button data-q="${esc(nm + " 카페")}" data-t="${esc(nm + " 후기 좋은 카페")}">후기 좋은 카페 찾기</button></span></div></div>`;
+<div class="cafe">카페 ${g[2] ? `<span class="sp">${g[2].split("/").map(x => `<button data-q="${esc(nm + " " + x)}" data-t="${esc(x)}">${esc(x)}</button>`).join("")}</span>` : ""}<span class="sp"><button data-q="${esc(nm + " 카페")}" data-t="${esc(nm + " 후기 좋은 카페")}">후기 좋은 카페 찾기</button></span></div></div>`;
 }
 function chips() {
  $("chips").innerHTML = `<button class="f${filt === "all" ? " on" : ""}" data-f="all">전체<small>${D.reduce((a, r) => a + r.c.length, 0)}</small></button>` +
