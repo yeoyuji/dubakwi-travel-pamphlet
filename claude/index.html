@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두바퀴 여행 팜플렛</title>
+<meta name="claude:search" content="전국 바이크 여행 코스를 시도별로 모은 어두운 색 팜플렛 페이지. 지역 버튼과 검색으로 코스를 골라 보고, 코스마다 네이버지도와 카카오맵 길찾기 버튼으로 경유지까지 담긴 경로를 연다. 돌림판 두 개로 랜덤 여행지를 뽑는 가챠와 강아지 사진이 있다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#111418;--panel:#1b1f26;--panel2:#232831;--ink:#f3eee8;--mute:#a7a29b;--line:#30363f;--or:#ff7a1a;--or2:#ffb066;--nv:#03c75a;--kk:#fee500}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:26px 16px 30px;background:linear-gradient(180deg,#191d24,#111418)}
+.hw{max-width:1200px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+.hero h1{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(40px,7vw,60px);letter-spacing:-1px}
+.hero h1 b{font-weight:400;color:var(--or)}
+.intro{color:#d8d2ca;margin:12px 0 6px;font-size:15.5px}
+.mail{font-size:15px;color:#d8d2ca;overflow-wrap:anywhere}
+.mail b{color:var(--or2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--mute);line-height:1.3}
+.stats b{display:block;font-size:24px;color:var(--ink);font-weight:900}
+.gacha{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px;font-weight:700}
+.gacha input{width:24px;height:24px;flex:none;accent-color:var(--or)}
+.gacha small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.vis{border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--line);position:relative}
+.vis img{display:block;width:100%;aspect-ratio:4/3.4;object-fit:cover}
+.vis .cap{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.wheels{display:none;padding:16px}
+.vis.on img,.vis.on .cap{display:none}.vis.on .wheels{display:block}
+.wheels h2{font-family:"Black Han Sans";font-weight:400;font-size:24px}
+.wheels>p{margin:6px 0 12px;font-size:13px;color:var(--mute)}
+.wrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wbox{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.wbox b{font-size:15px}.wbox small{font-size:12px;color:var(--mute)}
+.wheel{position:relative;width:100%;max-width:230px;aspect-ratio:1}
+.wheel canvas{width:100%;height:100%;transition:transform 3.6s cubic-bezier(.12,.7,.15,1)}
+.wheel:after{content:"";position:absolute;left:50%;top:-4px;transform:translateX(-50%);border:11px solid transparent;border-top:18px solid #ffd23f}
+.spin{width:100%;min-height:46px;border:0;border-radius:12px;background:var(--or);color:#fff;font-weight:900}
+.spin:disabled{background:#3a3f48;color:#8b8f96;cursor:default}
+.res{min-height:26px;font-weight:900;color:var(--or2);font-size:18px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.slot{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--mute)}
+.slot b{display:block;color:var(--ink);font-size:18px}
+.slot .sc{display:block;font-size:12px;line-height:1.4}
+.slot button{margin-top:6px;border:0;border-radius:999px;background:var(--or);color:#fff;padding:7px 14px;min-height:38px;font-weight:700;font-size:13px}
+.ctrl{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.ghost{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
+@media(max-width:820px){.hw{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.wrow{gap:8px}.wbox{padding:8px}}
+</style>
+<header class="hero">
+<div class="hw">
+<div>
+<h1><b>두바퀴</b> 여행 팜플렛</h1>
+<p class="intro">취미로 신나게 만든 두바퀴 여행 팜플렛이에요! 서울 골목부터 땅끝마을, 울릉도까지 전국 곳곳 달리기 좋은 구간만 골라 모았어요. 코스마다 네이버지도, 카카오맵 길찾기 버튼이 있어서 누르면 경유지까지 담긴 경로가 바로 열려요. 오늘은 어디로 떠나 볼까요?</p>
+<div class="mail">추가했으면 하는 구간이 있다면 <b>yxzi0416@gmail.com</b> 으로 살짝 알려주세요. 같이 채워가요!</div>
+<div class="stats" id="stats"></div>
+<label class="gacha"><input type="checkbox" id="gacha"><span>랜덤가챠<small>체크하면 사진 대신 광역자치단체, 기초자치단체 돌림판이 나와요</small></span></label>
+</div>
+<div class="vis" id="vis">
+<img src="dog.jpg" alt="웃고 있는 흰색 회색 털의 강아지">
+<span class="cap">오늘은 어디로 갈까요?</span>
+<div class="wheels">
+<h2>어디로 달릴까요?</h2>
+<p>돌림판 칸은 6칸이에요. 돌릴 때마다 칸 속 지역이 새로 섞여요. 기회는 두 번, 첫 결과는 남겨 두고 비교할 수 있어요.</p>
+<div class="wrow">
+<div class="wbox"><b>1번 돌림판</b><small>광역자치단체</small><div class="wheel"><canvas id="w1" width="440" height="440"></canvas></div><button class="spin" id="s1">1번 돌리기</button><div class="res" id="r1"></div></div>
+<div class="wbox"><b>2번 돌림판</b><small>기초자치단체</small><div class="wheel"><canvas id="w2" width="440" height="440"></canvas></div><button class="spin" id="s2" disabled>1번 먼저 돌리기</button><div class="res" id="r2"></div></div>
+</div>
+<div class="cmp" id="cmp"></div>
+<div class="ctrl"><button class="ghost" id="again" hidden>한 번 더! (남은 기회 1번)</button><button class="ghost" id="reset">처음부터</button></div>
+</div>
+</div>
+</div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:rgba(17,20,24,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.bw{max-width:1200px;margin:auto;padding:10px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.f{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;font-weight:700}
+.f small{color:var(--mute);font-weight:500;margin-left:3px}
+.f.on{background:var(--ink);color:#111;border-color:var(--ink)}.f.on small{color:#555}
+.srow{display:flex;gap:8px;margin-top:8px}
+.srow input{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px;font-size:16px}
+.cnt{font-size:13px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.f{flex:none}}
+</style>
+<div class="bar"><div class="bw">
+<div class="chips" id="chips"></div>
+<div class="srow"><input id="q" type="search" placeholder="코스, 장소 검색 (예: 한계령, 카페, 일출)" aria-label="코스와 장소 검색"></div>
+<div class="cnt" id="cnt"></div>
+</div></div>
+
+<style>
+main{max-width:1200px;margin:auto;padding:8px 16px 40px}
+.sido{margin-top:26px;scroll-margin-top:150px}
+.ban{border-radius:20px;padding:20px 22px;background:linear-gradient(120deg,#c2410c,#7c2d12 55%,#1b1f26);position:relative}
+.ban h2{font-family:"Black Han Sans";font-weight:400;font-size:clamp(30px,5vw,44px)}
+.ban .sum{display:inline-block;margin-top:8px;background:rgba(0,0,0,.35);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.ban p{margin:8px 0 0;font-size:13.5px;color:#f5d9c6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.hit{border-color:var(--or);box-shadow:0 0 0 3px rgba(255,122,26,.3)}
+.ch{display:flex;gap:10px;align-items:flex-start}
+.num{flex:none;width:32px;height:32px;border-radius:10px;background:var(--or);color:#fff;font-weight:900;display:grid;place-items:center;font-size:15px}
+.ch h3{font-size:18px;font-weight:900}
+.ch small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4;margin-top:3px}
+.route{display:flex;flex-wrap:wrap;gap:4px 2px;align-items:center}
+.st{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:5px 10px;min-height:34px;font-size:13.5px;font-weight:500}
+.ar{color:var(--or);font-weight:900;padding:0 3px}
+.lab{font-size:12.5px;color:var(--mute);font-weight:700}
+.sp{display:flex;flex-wrap:wrap;gap:5px}
+.sp button{border:1px solid var(--line);background:transparent;color:#d8d2ca;border-radius:999px;padding:4px 10px;min-height:32px;font-size:13px}
+.tip{font-size:13.5px;color:#d8d2ca;background:var(--panel2);border-radius:10px;padding:8px 11px}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.go a{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;text-decoration:none;font-weight:900;font-size:14px;text-align:center;padding:0 10px}
+.go .n{background:var(--nv);color:#fff}.go .k2{flex-basis:100%;min-height:36px;background:transparent;border:1px solid #5a5220;color:var(--kk);font-weight:700;font-size:13px}.go .k{background:var(--kk);color:#191919}
+.nomap{font-size:12.5px;color:var(--mute)}
+details.cities{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+details.cities summary{cursor:pointer;padding:14px 16px;font-weight:900;min-height:48px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;padding:0 12px 14px}
+.city{background:var(--panel2);border:1px solid transparent;border-radius:14px;padding:12px;scroll-margin-top:150px}
+.city.hit{border-color:var(--or)}
+.city h4{margin:0 0 6px;font-size:16px}
+.city .pass{font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.city .pass a{color:var(--or2)}
+.cafe{margin-top:6px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+</style>
+<main id="main"></main>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.open{display:flex}
+.sbox{background:var(--panel);width:min(100%,460px);border-radius:22px 22px 0 0;padding:20px 18px 26px;display:flex;flex-direction:column;gap:10px}
+.sbox h3{font-size:20px}
+.sbox a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;font-weight:900;text-decoration:none}
+.sbox .n{background:var(--nv);color:#fff}.sbox .k{background:var(--kk);color:#191919}
+.sbox small{color:var(--mute);font-size:13px;text-align:center}
+.close{background:none;border:0;color:var(--mute);min-height:44px}
+footer{border-top:1px solid var(--line);padding:26px 16px;font-size:13.5px;color:var(--mute)}
+footer div{max-width:1200px;margin:auto}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle">
+<div class="sbox">
+<h3 id="stitle"></h3>
+<a class="n" id="anv" target="_blank" rel="noopener">네이버지도에서 보기</a>
+<a class="k" id="akk" target="_blank" rel="noopener">카카오맵에서 보기</a>
+<small>지도가 열리면 화면의 '앱으로 보기'를 눌러 앱으로 넘어갈 수 있어요.</small>
+<button class="close" id="sclose">닫기</button>
+</div>
+</div>
+<footer><div>두바퀴 여행 팜플렛 | 행정구역은 2026년 7월 1일 기준이에요(전남광주통합특별시 출범, 인천 제물포구, 영종구, 검단구 신설). 코스 좌표는 OpenStreetMap 자료로 찾았고, 위치가 애매한 곳은 경로에서 뺐어요. 네이버, 카카오 길찾기 모두 출발지를 비워 둬서 지금 내 위치에서 출발해요. 네이버는 코스 장소를 경유지로 모두 넣었고, 카카오는 링크로 출발지를 비우면 경유지를 넣을 수 없어서 마지막 장소까지만 안내해요. 카카오로 코스 전체를 보고 싶으면 아래 작은 버튼을 눌러 주세요. 바이크는 자동차 전용도로를 못 타니 앱에서 고속도로 회피를 꼭 켜 주세요. 고갯길은 겨울에 통제될 수 있고, 카페와 명소는 출발 전에 영업 여부를 한 번 더 확인해 주세요.</div></footer>
+
+<script src="data.js"></script>
+<script src="routes.js"></script>
+<script>
+{
+const UPDATED = "2026.12.21";
+const $ = i => document.getElementById(i);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const D = window.DATA, R = window.ROUTES || {};
+const E = encodeURIComponent;
+
+// 코스가 지나는 시군구
+function coursesFor(r, g) {
+ const base = g[0].length > 2 ? g[0].replace(/[시군구]$/, "") : "";
+ const spots = g[1].split("/");
+ return r.c.filter(c => c[1].split(" > ").some(st => (base && st.includes(base)) || spots.some(sp => st.includes(sp) || (st.length > 2 && sp.includes(st)))));
+}
+const cityName = g => g[3] ? `${g[3]} ${g[0]}` : g[0];
+D.forEach(r => {
+ r.pass = r.c.map(() => []);
+ r.g.forEach((g, j) => coursesFor(r, g).forEach(c => r.pass[r.c.indexOf(c)].push(j)));
+});
+
+// 지도 링크
+function merc(lat, lng) {
+ const x = lng * 20037508.34 / 180;
+ const y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) / (Math.PI / 180) * 20037508.34 / 180;
+ return [x.toFixed(2), y.toFixed(2)];
+}
+const pick = (arr, n) => arr.length <= n ? arr : Array.from({length:n}, (_, i) => arr[Math.round(i * (arr.length - 1) / (n - 1))]);
+function naverRoute(pts) {
+ const p = (q) => { const [x, y] = merc(q[0], q[1]); return `${x},${y},${E(q[2])},,SIMPLE_POI`; };
+ const goal = pts[pts.length - 1], vias = pick(pts.slice(0, -1), 5);
+ return `https://map.naver.com/p/directions/-/${p(goal)}/${vias.length ? vias.map(p).join(":") : "-"}/car`;
+}
+function kakaoTo(pts) {
+ const d = pts[pts.length - 1];
+ return `https://map.kakao.com/link/to/${E(d[2])},${d[0]},${d[1]}`;
+}
+function kakaoRoute(pts) {
+ const s = pts[0], d = pts[pts.length - 1], mid = pick(pts.slice(1, -1), 5);
+ return `https://map.kakao.com/link/by/car/${[s, ...mid, d].map(q => `${E(q[2])},${q[0]},${q[1]}`).join("/")}`;
+}
+
+// 맨 위 숫자
+{
+ const nC = D.reduce((a, r) => a + r.c.length, 0), nG = D.reduce((a, r) => a + r.g.length, 0);
+ const nP = D.reduce((a, r) => a + r.g.reduce((b, g) => b + g[1].split("/").length, 0), 0);
+ const nCafe = D.reduce((a, r) => a + r.g.filter(g => g[2]).length, 0);
+ $("stats").innerHTML = [[nC, "개 코스"], [Object.keys(R).length, "개 네비 경로"], [D.length, "개 광역자치단체"], [227, "개 기초자치단체"], [nP, "곳 들를 만한 곳"], [UPDATED, "업데이트 (행정구역 2026.7.1 기준)"]]
+  .map(x => `<div><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join("");
+}
+
+// 본문
+let filt = "all", query = "";
+function render() {
+ const q = query.trim().toLowerCase().replace(/\s+/g, "");
+ const has = t => !q || t.toLowerCase().replace(/\s+/g, "").includes(q);
+ let shown = 0, total = 0, html = "";
+ D.forEach((r, i) => {
+  total += r.c.length;
+  if (filt !== "all" && filt !== String(i)) return;
+  const idx = r.c.map((c, k) => k).filter(k => {
+   const c = r.c[k], names = r.pass[k].map(j => cityName(r.g[j])).join(" ");
+   return has(r.n + c.join(" ") + names);
+  });
+  const cityHit = r.g.map((g, j) => j).filter(j => has(r.n + r.g[j].join(" ")));
+  if (q && !idx.length && !cityHit.length) return;
+  shown += idx.length;
+  html += `<section class="sido" id="r${i}">
+<div class="ban"><h2>${esc(r.n)}</h2><span class="sum">코스 ${r.c.length}개, 시군구 ${r.g.length}곳</span><p>${esc(r.g.map(cityName).join(", "))}</p></div>
+<div class="grid">${idx.map(k => card(r, i, k)).join("")}</div>
+<details class="cities" id="d${i}"${q && cityHit.length ? " open" : ""}><summary>${esc(r.s)} 시군구별 들를 곳 ${q ? cityHit.length : r.g.length}곳 보기</summary><div class="cg">${(q ? cityHit : r.g.map((g, j) => j)).map(j => city(r, i, j)).join("")}</div></details>
+</section>`;
+ });
+ $("main").innerHTML = html || `<div class="empty">찾는 코스가 없어요. 다른 말로 검색해 보세요!</div>`;
+ $("cnt").textContent = `전체 ${total}개 코스 중 ${shown}개 표시`;
+}
+function card(r, i, k) {
+ const c = r.c[k], pts = R[r.s + "|" + c[0]];
+ const cities = r.pass[k].map(j => r.g[j]);
+ const stops = c[1].split(" > ");
+ const extra = [];
+ cities.forEach(g => g[1].split("/").forEach(s => { if (!stops.some(st => st.includes(s) || s.includes(st)) && extra.length < 4 && !extra.some(e => e[0] === s)) extra.push([s, g]); }));
+ const q0 = r.s === "전남광주" || r.s === "세종" || r.s === "제주" ? "" : r.s + " ";
+ return `<article class="card" id="k${i}-${k}">
+<div class="ch"><span class="num">${k + 1}</span><div><h3>${esc(c[0])}</h3><small>${esc(r.n)}<br>지나는 행정구역: ${esc(cities.map(cityName).join(", ") || r.s)}</small></div></div>
+<div class="route">${stops.map((s, n) => `${n ? '<span class="ar">›</span>' : ""}<button class="st" data-q="${esc(q0 + s)}" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+${extra.length ? `<div><div class="lab">들를 만한 장소 ${extra.length}곳</div><div class="sp">${extra.map(([s, g]) => `<button data-q="${esc(cityName(g) + " " + s)}" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>` : ""}
+<div class="tip">${esc(c[2])}</div>
+<div class="go">${pts && pts.length >= 2
+ ? `<a class="n" href="${esc(naverRoute(pts))}" target="_blank" rel="noopener">네이버 길찾기</a><a class="k" href="${esc(kakaoTo(pts))}" target="_blank" rel="noopener">카카오 길찾기</a><a class="k2" href="${esc(kakaoRoute(pts))}" target="_blank" rel="noopener">카카오 전체 코스 경로 (첫 장소에서 출발)</a>`
+ : `<span class="nomap">이 코스는 정확한 좌표를 못 찾아서 경로 버튼이 없어요. 장소를 눌러 하나씩 찾아 주세요.</span>`}</div>
+</article>`;
+}
+function city(r, i, j) {
+ const g = r.g[j], nm = cityName(g), ks = r.pass.map((p, k) => p.includes(j) ? k : -1).filter(k => k >= 0);
+ return `<div class="city" id="c${i}-${j}"><h4>${esc(nm)}</h4>
+${ks.length ? `<div class="pass">지나가는 코스: ${ks.map(k => `<a href="#k${i}-${k}">${esc(r.c[k][0])}</a>`).join(", ")}</div>` : ""}
+<div class="sp">${g[1].split("/").map(s => `<button data-q="${esc(nm + " " + s)}" data-t="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+<div class="cafe">카페 ${g[2] ? `<span class="sp"><button data-q="${esc(nm + " " + g[2])}" data-t="${esc(g[2])}">${esc(g[2])}</button></span>` : ""}<span class="sp"><button data-q="${esc(nm + " 카페")}" data-t="${esc(nm + " 후기 좋은 카페")}">후기 좋은 카페 찾기</button></span></div></div>`;
+}
+function chips() {
+ $("chips").innerHTML = `<button class="f${filt === "all" ? " on" : ""}" data-f="all">전체<small>${D.reduce((a, r) => a + r.c.length, 0)}</small></button>` +
+  D.map((r, i) => `<button class="f${filt === String(i) ? " on" : ""}" data-f="${i}">${esc(r.n)}<small>${r.c.length}</small></button>`).join("");
+}
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filt = b.dataset.f; chips(); render(); scrollTo({top: $("main").offsetTop - 160, behavior: "smooth"}); save(); });
+$("q").addEventListener("input", e => { query = e.target.value; render(); });
+
+// 장소 시트
+function openSheet(q, t) {
+ $("stitle").textContent = t;
+ $("anv").href = `https://map.naver.com/p/search/${E(q)}`;
+ $("akk").href = `https://map.kakao.com/link/search/${E(q)}`;
+ $("sheet").classList.add("open");
+}
+const closeSheet = () => $("sheet").classList.remove("open");
+$("main").addEventListener("click", e => { const b = e.target.closest("button[data-q]"); if (b) openSheet(b.dataset.q, b.dataset.t); });
+$("sclose").onclick = closeSheet;
+$("sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+// 돌림판
+const COLORS = ["#ff6a13","#e7a614","#14a3a1","#3b82f6","#7c5cff","#22c55e"];
+const L1 = ["어","디","로","갈","까","?"], L2 = ["?","?","?","?","?","?"];
+function draw(cv, labels) {
+ const x = cv.getContext("2d"), W = cv.width, Rr = W / 2 - 6;
+ x.clearRect(0, 0, W, W);
+ labels.forEach((t, i) => {
+  const a0 = -Math.PI / 2 + i * Math.PI / 3, a1 = a0 + Math.PI / 3;
+  x.beginPath(); x.moveTo(W / 2, W / 2); x.arc(W / 2, W / 2, Rr, a0, a1); x.closePath();
+  x.fillStyle = COLORS[i]; x.fill(); x.strokeStyle = "#111418"; x.lineWidth = 5; x.stroke();
+  x.save(); x.translate(W / 2, W / 2); x.rotate(a0 + Math.PI / 6 + Math.PI / 2);
+  x.fillStyle = "#fff"; x.font = "66px 'Black Han Sans', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText(t, 0, -Rr * 0.62); x.restore();
+ });
+ x.beginPath(); x.arc(W / 2, W / 2, 46, 0, Math.PI * 2); x.fillStyle = "#ffd23f"; x.fill();
+ x.fillStyle = "#111"; x.font = "bold 26px 'Noto Sans KR', sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("가챠", W / 2, W / 2);
+}
+const rot = {w1: 0, w2: 0};
+const pick6 = arr => { const a = [...arr].sort(() => Math.random() - .5); const out = []; while (out.length < 6) out.push(a[out.length % a.length]); return out; };
+function spinTo(id, k) {
+ const target = (360 - (k * 60 + 30)) % 360, cur = rot[id];
+ rot[id] = cur + 360 * 5 + ((target - cur % 360) + 360) % 360;
+ $(id).style.transform = `rotate(${rot[id]}deg)`;
+}
+let st = {v: 3, gacha: false, tries: [], cur: {}};
+let busy = false;
+function renderCmp() {
+ $("cmp").innerHTML = [0, 1].map(i => {
+  const t = st.tries[i];
+  if (!t) return `<div class="slot">${i + 1}번째 기회<b>?</b></div>`;
+  const r = D[t.ri], ks = r.pass.map((p, k) => p.includes(t.ci) ? r.c[k][0] : null).filter(Boolean);
+  return `<div class="slot">${i + 1}번째 기회<b>${esc(r.s)} ${esc(cityName(r.g[t.ci]))}</b><span class="sc">${esc(ks.join(", "))}</span><button data-go="${t.ri}-${t.ci}">보러 가기</button></div>`;
+ }).join("");
+ $("again").hidden = !(st.tries.length === 1 && st.cur.done);
+}
+function setStep() {
+ const done = st.tries.length >= 2 && st.cur.done;
+ $("s1").disabled = busy || st.cur.ri != null || done;
+ $("s2").disabled = busy || st.cur.ri == null || st.cur.done;
+ $("s2").textContent = st.cur.ri == null ? "1번 먼저 돌리기" : "2번 돌리기";
+ $("r1").textContent = st.cur.ri != null ? D[st.cur.ri].n + "!" : "";
+ $("r2").textContent = st.cur.done ? cityName(D[st.cur.ri].g[st.cur.ci]) + "!" : "";
+ renderCmp();
+}
+$("s1").onclick = () => {
+ busy = true; setStep();
+ const six = pick6(D.map((_, i) => i)), k = Math.floor(Math.random() * 6);
+ spinTo("w1", k);
+ setTimeout(() => { busy = false; st.cur = {ri: six[k]}; setStep(); save(); }, 3700);
+};
+$("s2").onclick = () => {
+ busy = true; setStep();
+ const r = D[st.cur.ri], six = pick6(r.g.map((_, i) => i)), k = Math.floor(Math.random() * 6);
+ spinTo("w2", k);
+ setTimeout(() => { busy = false; st.cur.ci = six[k]; st.cur.done = true; st.tries.push({ri: st.cur.ri, ci: six[k]}); setStep(); save(); }, 3700);
+};
+$("again").onclick = () => { st.cur = {}; setStep(); save(); };
+$("reset").onclick = () => { st.tries = []; st.cur = {}; setStep(); save(); };
+$("cmp").addEventListener("click", e => {
+ const b = e.target.closest("[data-go]"); if (!b) return;
+ const [ri, ci] = b.dataset.go.split("-");
+ filt = "all"; query = ""; $("q").value = ""; chips(); render();
+ $("d" + ri).open = true;
+ const c = $(`c${ri}-${ci}`); c.classList.add("hit"); c.scrollIntoView({behavior: "smooth", block: "center"});
+});
+$("gacha").onchange = e => { st.gacha = e.target.checked; $("vis").classList.toggle("on", st.gacha); save(); };
+function save() { try { window.claude?.hot?.snapshot(() => ({...st, filt})); } catch (e) {} }
+function start(d) {
+ if (d && d.v === 3) { st = {v: 3, gacha: !!d.gacha, tries: d.tries || [], cur: d.cur || {}}; filt = d.filt || "all"; }
+ $("gacha").checked = st.gacha; $("vis").classList.toggle("on", st.gacha);
+ chips(); render();
+ draw($("w1"), L1); draw($("w2"), L2); setStep();
+ if (document.fonts) document.fonts.ready.then(() => { draw($("w1"), L1); draw($("w2"), L2); });
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
