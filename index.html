@@ -155,6 +155,9 @@
   .chip .n{font-size:12px;color:var(--sub);font-weight:600;margin-left:4px}
   .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .chip[aria-pressed="true"] .n{color:inherit;opacity:.7}
+  .chip-event{border-style:dashed;border-color:var(--accent);color:var(--warn-ink)}
+  .chip-event[aria-pressed="true"]{border-style:solid;color:var(--bg)}
+  .hidden-shop-card{max-width:560px}
   .search-row{display:flex;gap:8px;margin-top:10px}
   .search-row input[type="search"]{flex:1;min-width:0;border:1.5px solid var(--line);
     background:var(--card);color:var(--ink);border-radius:12px;font-family:inherit;
@@ -1172,6 +1175,8 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
         (regionFilter===i)+'">'+esc(region.name)+
         '<span class="n">'+regionCourses(i).length+'</span></button>';
     });
+    html += '<button type="button" class="chip chip-event" data-region="-2" aria-pressed="'+
+      (regionFilter===-2)+'">🔨 숨겨진 정비맛집 🔨<span class="n">1</span></button>';
     chipsRoot.innerHTML = html;
   }
   chipsRoot.addEventListener("click",function(e){
@@ -1180,6 +1185,10 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     regionFilter = parseInt(chip.getAttribute("data-region"),10);
     cityFilter = null; fallbackNotice = null;
     buildChips(); render();
+    if(regionFilter === -2){
+      var sec = $("hidden-shop");
+      if(sec) sec.scrollIntoView({behavior:"smooth",block:"start"});
+    }
   });
   $("searchInput").addEventListener("input",function(e){
     query = e.target.value.trim().toLowerCase(); render();
@@ -1591,8 +1600,44 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
           mapLinksHtml(c.n, c.a)+'</div>';
       }).join("")+'</div></div>';
   }
+  /* 이벤트성 숨겨진 정비맛집 — 지역 칩 줄 끝의 전용 칩(regionFilter -2)으로만 열려요 */
+  var HIDDEN_SHOP = {
+    name: "🔨 숨겨진 정비맛집 🔨",
+    address: "경기도 수원시 권선구 고색동 90-4",
+    desc: "아는 라이더만 슬쩍 찾아가는 비밀 스팟 — 망치 소리가 들리면 제대로 찾아온 거예요 ㅋㅋ"
+  };
+  function hiddenShopHtml(){
+    if(level) return "";
+    if(query){
+      var hay = (HIDDEN_SHOP.name+" "+HIDDEN_SHOP.address+" "+HIDDEN_SHOP.desc).toLowerCase();
+      if(hay.indexOf(query) === -1) return "";
+    }
+    var q = encodeURIComponent(HIDDEN_SHOP.address);
+    var mapLinks = '<div class="map-links">'+
+      mapBtnHtml("naver", "https://map.naver.com/p/search/"+q,
+        "네이버지도", "네이버지도에서 "+esc(HIDDEN_SHOP.address)+" 검색")+
+      mapBtnHtml("kakao", "https://map.kakao.com/?q="+q,
+        "카카오지도", "카카오지도에서 "+esc(HIDDEN_SHOP.address)+" 검색")+'</div>';
+    return '<section class="region" id="hidden-shop">'+
+      '<div class="region-banner" style="background:linear-gradient(135deg,#e8590c,#101820)">'+
+      '<div class="shade"></div><span class="rb-count">이벤트 1곳</span>'+
+      '<div class="rb-text"><h2 class="display">'+esc(HIDDEN_SHOP.name)+'</h2>'+
+      '<p>지역 카테고리 사이에 슬쩍 숨겨둔 이벤트 카드예요.</p></div></div>'+
+      '<div class="cards"><article class="card hidden-shop-card">'+
+      '<div class="top"><div class="no" style="background:#e8590c" aria-hidden="true">🔨</div>'+
+      '<div><h3>'+esc(HIDDEN_SHOP.name)+'</h3>'+
+      '<div class="area">'+esc(HIDDEN_SHOP.address)+'</div></div></div>'+
+      '<div class="meta"><span>이벤트성</span><span>수원 권선구</span></div>'+
+      '<p class="tip"><b>한마디</b>'+esc(HIDDEN_SHOP.desc)+'</p>'+
+      mapLinks+
+      '</article></div></section>';
+  }
   function render(){
-    var shown = 0, shownPlaces = 0, shownCafes = 0, html = "";
+    var shown = 0, shownPlaces = 0, shownCafes = 0, hiddenShown = 0, html = "";
+    if(regionFilter === -2){
+      html = hiddenShopHtml();
+      hiddenShown = html ? 1 : 0;
+    }
     REGIONS.forEach(function(region,i){
       if(cityFilter ? i !== cityFilter.region
                     : (regionFilter !== -1 && i !== regionFilter)) return;
@@ -1630,7 +1675,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
       }
     }
     $("courseRoot").innerHTML = html;
-    $("emptyState").classList.toggle("show", shown === 0 && shownPlaces === 0 && shownCafes === 0);
+    $("emptyState").classList.toggle("show", shown === 0 && shownPlaces === 0 && shownCafes === 0 && hiddenShown === 0);
     var bar = $("cityBar");
     if(cityFilter){
       $("cityBarText").textContent = (cityFilter.name === REGIONS[cityFilter.region].name
@@ -1646,9 +1691,13 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     } else {
       bar.classList.remove("show");
     }
-    $("countLine").textContent = "전체 " + COURSES.length + "개 중 " + shown + "개 코스 · 들릴 곳 " +
+    $("countLine").textContent = regionFilter === -2
+      ? HIDDEN_SHOP.name + " · 이벤트 카드 " + hiddenShown + "곳 표시 중" +
+        (query ? ' · "' + query + '" 검색' : "") +
+        (level ? " · 난이도 " + level : "")
+      : "전체 " + COURSES.length + "개 중 " + shown + "개 코스 · 들릴 곳 " +
       shownPlaces + "곳 · 카페 " + shownCafes + "곳 표시 중" +
-      (!cityFilter && regionFilter !== -1 ? " · " + REGIONS[regionFilter].name : "") +
+      (!cityFilter && regionFilter >= 0 ? " · " + REGIONS[regionFilter].name : "") +
       (cityFilter ? " · " + cityFilter.name : "") +
       (query ? ' · "' + query + '" 검색' : "") +
       (level ? " · 난이도 " + level : "");
