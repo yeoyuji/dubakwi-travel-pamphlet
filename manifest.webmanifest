@@ -11,13 +11,13 @@
   "description": "전국 바이크 여행 코스와 지역별 카페를 정리한 팜플렛",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-v3-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-v3-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
