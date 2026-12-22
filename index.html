@@ -1285,9 +1285,9 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     var q = encodeURIComponent(placeQuery(name, area));
     return '<div class="map-links">'+
       mapBtnHtml("naver", "https://map.naver.com/p/search/"+q,
-        "네이버지도 ↗", "네이버지도에서 "+esc(name)+" 검색")+
+        "네이버지도", "네이버지도에서 "+esc(name)+" 검색")+
       mapBtnHtml("kakao", "https://map.kakao.com/?q="+q,
-        "카카오맵 ↗", "카카오맵에서 "+esc(name)+" 검색")+'</div>';
+        "카카오지도", "카카오지도에서 "+esc(name)+" 검색")+'</div>';
   }
   /* 코스 카드는 검색이 아니라 길찾기로 열어요. 첫 구간은 출발지 칸을
      비운 채로 열고 코스 지점을 경유지·도착지로 넣어요. 지도 앱·웹에서
@@ -1442,8 +1442,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
       var cs = chunkCoords(chunk);
       var seg = chunks.length > 1 ? " " + (idx+1) + "구간" : "";
       var first = idx === 0;
-      var emptyNote = first ? " · 출발지 비움" : "";
-      var naverLabel = "네이버 길찾기" + seg + emptyNote + " ↗";
+      var naverLabel = "네이버지도" + seg;
       html += mapBtnHtml("naver", naverRouteUrl(chunk, first), naverLabel,
         first
           ? "네이버지도 길찾기, 출발지는 비워두고 경유지 " + esc(chunk[0]) +
@@ -1452,7 +1451,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
           : "네이버지도 길찾기 " + esc(chunk[0]) + "에서 " +
             esc(chunk[chunk.length-1]) + "까지");
       if(cs){
-        var kakaoLabel = "카카오 길찾기" + seg + emptyNote + " ↗";
+        var kakaoLabel = "카카오지도" + seg;
         var kakaoUrl = first
           ? kakaoEmptyStartUrl(chunk.slice(0,-1), chunk[chunk.length-1])
           : kakaoWebUrl(chunk, cs);
@@ -1470,8 +1469,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
           var pairSeg = chunks.length > 1 || chunk.length > 2
             ? " " + (idx+1) + "-" + (j+1) + "구간" : "";
           var pairFirst = idx === 0 && j === 0;
-          var pairLabel = "카카오 길찾기" + pairSeg +
-            (pairFirst ? " · 출발지 비움" : "") + " ↗";
+          var pairLabel = "카카오지도" + pairSeg;
           var pairUrl;
           if(pairFirst && POINT_COORDS[chunk[j+1]]){
             pairUrl = kakaoEmptyStartUrl(
