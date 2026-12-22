@@ -165,6 +165,9 @@
   .search-row select{border:1.5px solid var(--line);background:var(--card);color:var(--ink);
     border-radius:12px;font-family:inherit;font-size:15px;font-weight:600;padding:0 10px;min-height:48px}
   .count-line{font-size:13px;color:var(--sub);margin:10px 2px 0}
+  /* 검색어 하이라이트 — 노란 형광펜, 라이트·다크 모두 같은 색 */
+  mark.search-hl{background:#ffe066;color:#111;border-radius:3px;padding:0 1px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone}
 
   /* ---------- 지역 섹션 / 카드 ---------- */
   section.region{margin:30px 0 6px;scroll-margin-top:150px}
@@ -1220,6 +1223,22 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     var sec = $("region-"+REGIONS[cityResult.region].id);
     if(sec) sec.scrollIntoView({behavior:"smooth",block:"start"});
   }
+  /* 검색어 하이라이트: 원문을 조각내 각 조각을 이스케이프한 뒤
+     일치 부분에만 <mark>를 씌워요. 검색어가 비면 그냥 esc()와 같아요.
+     query는 소문자로 저장돼 있어 대소문자 구분 없이 찾고,
+     정규식 특수문자는 이스케이프해 글자 그대로 찾아요. */
+  var hlRe = null, hlReQuery = null;
+  function hl(text){
+    text = String(text);
+    if(!query) return esc(text);
+    if(hlReQuery !== query){
+      hlReQuery = query;
+      hlRe = new RegExp("(" + query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+    }
+    return text.split(hlRe).map(function(part, i){
+      return i % 2 ? '<mark class="search-hl">' + esc(part) + '</mark>' : esc(part);
+    }).join("");
+  }
   function matches(c){
     if(cityFilter){
       if(!c.cities.some(function(ct){
@@ -1548,7 +1567,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     return '<a' + (cls ? ' class="' + cls + '"' : '') +
       ' href="https://map.naver.com/p/search/' + q + '"' +
       ' target="_blank" rel="noopener" title="네이버지도에서 보기"' +
-      ' aria-label="네이버지도에서 ' + esc(label) + ' 검색">' + esc(label) + '</a>';
+      ' aria-label="네이버지도에서 ' + esc(label) + ' 검색">' + hl(label) + '</a>';
   }
   function cardHtml(c,num){
     var region = REGIONS[c.p];
@@ -1556,47 +1575,47 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
       return chipMapHtml(s.trim(), c, "step");
     }).join('<span class="arrow">→</span>');
     var meta = "";
-    if(c.d) meta += '<span>'+esc(c.d)+'</span>';
-    if(c.lv) meta += '<span class="'+(c.lv.indexOf("상") !== -1 ? "lv-hard" : "")+'">난이도 '+esc(c.lv)+'</span>';
-    if(c.season) meta += '<span>'+esc(c.season)+'</span>';
-    courseType(c).forEach(function(t){ meta += '<span>'+esc(t)+'</span>'; });
+    if(c.d) meta += '<span>'+hl(c.d)+'</span>';
+    if(c.lv) meta += '<span class="'+(c.lv.indexOf("상") !== -1 ? "lv-hard" : "")+'">난이도 '+hl(c.lv)+'</span>';
+    if(c.season) meta += '<span>'+hl(c.season)+'</span>';
+    courseType(c).forEach(function(t){ meta += '<span>'+hl(t)+'</span>'; });
     return '<article class="card">'+
       '<div class="top"><div class="no" style="background:'+region.color+'">'+num+'</div>'+
-      '<div><h3>'+esc(c.t)+'</h3><div class="area">'+esc(c.a)+'</div>'+
-      '<div class="area">지나는 행정구역 · '+esc(adminLine(c))+'</div></div></div>'+
+      '<div><h3>'+hl(c.t)+'</h3><div class="area">'+hl(c.a)+'</div>'+
+      '<div class="area">지나는 행정구역 · '+hl(adminLine(c))+'</div></div></div>'+
       (meta ? '<div class="meta">'+meta+'</div>' : '')+
       '<div class="route">'+steps+'</div>'+
-      (c.rn ? '<p class="route-note">'+esc(c.rn)+'</p>' : '')+
+      (c.rn ? '<p class="route-note">'+hl(c.rn)+'</p>' : '')+
       (c.s.length ? '<div class="spots"><b>들릴 만한 장소 '+c.s.length+'곳</b><ul>'+
         c.s.map(function(s){ return "<li>"+chipMapHtml(s, c)+"</li>"; }).join("")+'</ul></div>' : '')+
-      '<p class="tip"><b>팁</b>'+esc(c.tip)+'</p>'+
-      (c.warn ? '<div class="warn">주의 · '+esc(c.warn)+'</div>' : '')+
+      '<p class="tip"><b>팁</b>'+hl(c.tip)+'</p>'+
+      (c.warn ? '<div class="warn">주의 · '+hl(c.warn)+'</div>' : '')+
       courseMapLinksHtml(c)+
       (c.src ? '<a class="src-link" href="'+esc(c.src)+'" target="_blank" rel="noopener">출처 보기 ↗</a>' : '')+
       '</article>';
   }
   function instaBlockHtml(title, sub, list){
     if(!list.length) return "";
-    return '<div class="insta-block"><h3>'+esc(title)+'</h3>'+
-      '<p class="insta-sub">'+esc(sub)+'</p><div class="insta-grid">'+
+    return '<div class="insta-block"><h3>'+hl(title)+'</h3>'+
+      '<p class="insta-sub">'+hl(sub)+'</p><div class="insta-grid">'+
       list.map(function(p){
         return '<div class="insta-item"><div class="insta-top">'+
-          '<a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.n)+'</a></div>'+
-          '<div class="insta-area">'+esc(p.a)+'</div>'+
-          (p.d ? '<p class="insta-desc">'+esc(p.d)+'</p>' : '')+
+          '<a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+hl(p.n)+'</a></div>'+
+          '<div class="insta-area">'+hl(p.a)+'</div>'+
+          (p.d ? '<p class="insta-desc">'+hl(p.d)+'</p>' : '')+
           mapLinksHtml(p.n, p.a)+'</div>';
       }).join("")+'</div></div>';
   }
   function cafeBlockHtml(region, list){
     if(!list.length) return "";
     return '<div class="insta-block"><h3>카페</h3>'+
-      '<p class="insta-sub">'+esc(region.name)+' 후기 좋은 카페 '+list.length+'곳 — 바이크카페만이 아니라 뷰·디저트 후기 좋은 곳까지 모았어요. 이름을 누르면 자세히, 지도 버튼을 누르면 네이버지도·카카오맵에서 바로 찾을 수 있어요</p><div class="insta-grid">'+
+      '<p class="insta-sub">'+hl(region.name)+' 후기 좋은 카페 '+list.length+'곳 — 바이크카페만이 아니라 뷰·디저트 후기 좋은 곳까지 모았어요. 이름을 누르면 자세히, 지도 버튼을 누르면 네이버지도·카카오맵에서 바로 찾을 수 있어요</p><div class="insta-grid">'+
       list.map(function(c){
         return '<div class="insta-item"><div class="insta-top">'+
-          (c.url ? '<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.n)+'</a>' : '<span>'+esc(c.n)+'</span>')+'</div>'+
-          '<div class="insta-area">'+esc(c.a)+'</div>'+
-          (c.d ? '<p class="insta-desc">'+esc(c.d)+'</p>' : '')+
-          (c.rating ? '<span class="cafe-rating">'+esc(c.rating)+'</span>' : '')+
+          (c.url ? '<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+hl(c.n)+'</a>' : '<span>'+hl(c.n)+'</span>')+'</div>'+
+          '<div class="insta-area">'+hl(c.a)+'</div>'+
+          (c.d ? '<p class="insta-desc">'+hl(c.d)+'</p>' : '')+
+          (c.rating ? '<span class="cafe-rating">'+hl(c.rating)+'</span>' : '')+
           mapLinksHtml(c.n, c.a)+'</div>';
       }).join("")+'</div></div>';
   }
@@ -1621,14 +1640,14 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     return '<section class="region" id="hidden-shop">'+
       '<div class="region-banner" style="background:linear-gradient(135deg,#e8590c,#101820)">'+
       '<div class="shade"></div><span class="rb-count">이벤트 1곳</span>'+
-      '<div class="rb-text"><h2 class="display">'+esc(HIDDEN_SHOP.name)+'</h2>'+
+      '<div class="rb-text"><h2 class="display">'+hl(HIDDEN_SHOP.name)+'</h2>'+
       '<p>지역 카테고리 사이에 슬쩍 숨겨둔 이벤트 카드예요.</p></div></div>'+
       '<div class="cards"><article class="card hidden-shop-card">'+
       '<div class="top"><div class="no" style="background:#e8590c" aria-hidden="true">🔨</div>'+
-      '<div><h3>'+esc(HIDDEN_SHOP.name)+'</h3>'+
-      '<div class="area">'+esc(HIDDEN_SHOP.address)+'</div></div></div>'+
-      '<div class="meta"><span>이벤트성</span><span>수원 권선구</span></div>'+
-      '<p class="tip"><b>한마디</b>'+esc(HIDDEN_SHOP.desc)+'</p>'+
+      '<div><h3>'+hl(HIDDEN_SHOP.name)+'</h3>'+
+      '<div class="area">'+hl(HIDDEN_SHOP.address)+'</div></div></div>'+
+      '<div class="meta"><span>'+hl("이벤트성")+'</span><span>'+hl("수원 권선구")+'</span></div>'+
+      '<p class="tip"><b>한마디</b>'+hl(HIDDEN_SHOP.desc)+'</p>'+
       mapLinks+
       '</article></div></section>';
   }
@@ -1653,8 +1672,8 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
         (region.img ? '<img src="'+region.img+'" alt="'+esc(region.alt)+'" loading="lazy" />' : '')+
         '<div class="shade"></div><span class="rb-count">코스 '+numbered.length+'개 · 들릴 곳 '+
           regionPlaces(i).length+'곳 · 카페 '+regionCafes(i).length+'곳</span>'+
-        '<div class="rb-text"><h2 class="display">'+esc(region.name)+'</h2><p>'+esc(region.desc)+'</p>'+
-        '<p class="rb-cities">'+esc(adminSummary(i))+'</p></div></div>'+
+        '<div class="rb-text"><h2 class="display">'+hl(region.name)+'</h2><p>'+hl(region.desc)+'</p>'+
+        '<p class="rb-cities">'+hl(adminSummary(i))+'</p></div></div>'+
         (list.length ? '<div class="cards">'+
           list.map(function(c){
             var num = numbered.indexOf(c);
