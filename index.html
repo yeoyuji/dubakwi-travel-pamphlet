@@ -67,8 +67,9 @@
   .stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
     border-radius:12px;padding:8px 14px;font-size:13px;color:var(--dash-sub)}
   .stat b{display:block;font-size:20px;color:var(--dash-ink);line-height:1.2}
-  .dash-grid{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:24px;align-items:start}
-  @media (max-width:900px){ .dash-grid{grid-template-columns:1fr} }
+  .dash-grid{display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,7fr);gap:24px;align-items:start}
+  .dash-main,.dash-side{min-width:0;max-width:100%}
+  @media (max-width:900px){ .dash-grid{grid-template-columns:minmax(0,1fr)} }
   .hero-img{margin:0;border-radius:16px;overflow:hidden;position:relative;
     border:1px solid rgba(255,255,255,.18)}
   .hero-img[hidden]{display:none}
@@ -101,13 +102,14 @@
   .gacha-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
   .gacha-head h2{margin:0;font-size:22px}
   .gacha-head p{margin:0;color:var(--dash-sub);font-size:13px}
-  .wheels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
-  @media (max-width:720px){ .wheels{grid-template-columns:1fr 1fr;gap:8px} .wheel-card{padding:10px 6px;border-radius:14px} .wheel-card h3{font-size:14px;margin-bottom:6px} .wheel-stage{width:min(160px,42vw)} .hub{width:40px;height:40px;font-size:10px;border-width:2px} .pointer{border-left-width:9px;border-right-width:9px;border-top-width:16px;top:-4px} .spin-btn{font-size:13px;padding:9px 6px;min-height:42px;margin-top:10px} }
+  .wheels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px;width:100%;max-width:100%}
+  .wheel-card{min-width:0;max-width:100%;overflow:hidden}
+  @media (max-width:720px){ .wheels{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px} .wheel-card{padding:10px 4px;border-radius:14px} .wheel-card h3{font-size:14px;margin-bottom:6px} .wheel-stage{width:min(150px,100%)} .hub{width:38px;height:38px;font-size:10px;border-width:2px} .pointer{border-left-width:8px;border-right-width:8px;border-top-width:14px;top:-3px} .spin-btn{font-size:12.5px;padding:9px 4px;min-height:42px;margin-top:10px;white-space:normal;word-break:keep-all;line-height:1.3} .gacha-head h2{font-size:19px} .result .r-region{font-size:20px} }
   .wheel-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
     border-radius:18px;padding:18px 16px;text-align:center}
   .wheel-card h3{margin:0 0 2px;font-size:17px}
   .wheel-card .chance{font-size:12px;color:var(--dash-sub);margin:0 0 12px}
-  .wheel-stage{position:relative;width:min(260px,78vw);max-width:100%;aspect-ratio:1;margin:0 auto}
+  .wheel-stage{position:relative;width:min(260px,100%);max-width:100%;aspect-ratio:1;margin:0 auto}
   .wheel-stage svg{width:100%;height:100%;display:block;
     filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
   .wheel-rotor{transform-origin:50% 50%;transition:transform 4.4s cubic-bezier(.12,.75,.08,1)}
@@ -329,10 +331,16 @@
     </label>
     <section class="room-box" id="roomBox" aria-label="함께 뽑기 방">
       <h2>함께 뽑기 방</h2>
-      <p class="room-sub">방을 만들고 링크를 공유하면, 같은 방 사람들이 각자 돌림판으로 뽑은 지역이 여기에 실시간으로 모여요. 모인 지역 중에서 랜덤으로 하나를 뽑을 수도 있어요.</p>
-      <div class="room-row" id="roomJoinRow">
-        <input id="roomNick" type="text" maxlength="12" placeholder="닉네임 (예: 라이더1)" aria-label="닉네임" />
-        <button class="room-btn" id="roomCreateBtn" type="button">방 만들기</button>
+      <p class="room-sub">방을 만들고 링크나 방 코드를 공유하면, 코드를 아는 사람들끼리 각자 돌림판으로 뽑은 지역이 여기에 실시간으로 모여요. 방은 만든 뒤 24시간이 지나면 자동으로 사라져요.</p>
+      <div id="roomJoinRow">
+        <div class="room-row">
+          <input id="roomNick" type="text" maxlength="12" placeholder="닉네임 (예: 라이더1)" aria-label="닉네임" />
+          <button class="room-btn" id="roomCreateBtn" type="button">방 만들기</button>
+        </div>
+        <div class="room-row" style="margin-top:8px">
+          <input id="roomCodeInput" type="text" maxlength="16" placeholder="공유받은 방 코드" aria-label="방 코드" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <button class="room-btn ghost" id="roomJoinBtn" type="button">코드로 입장</button>
+        </div>
       </div>
       <div id="roomInRoom" class="room-hidden">
         <div class="room-row">
@@ -341,8 +349,10 @@
         <div class="room-row" style="margin-top:8px">
           <button class="room-btn" id="roomCopyBtn" type="button">링크 복사</button>
           <button class="room-btn ghost" id="roomLeaveBtn" type="button">방 나가기</button>
+          <button class="room-btn ghost" id="roomCloseBtn" type="button">방 닫기</button>
         </div>
       </div>
+      <p class="room-status" id="roomExpiry"></p>
       <p class="room-status" id="roomStatus" role="status"></p>
       <ul class="room-picks" id="roomPicks"></ul>
       <div class="room-row room-hidden" id="roomDrawRow" style="margin-top:12px">
@@ -353,7 +363,7 @@
         <div class="w-dest display" id="roomWinnerDest"></div>
         <div class="w-by" id="roomWinnerBy"></div>
       </div>
-      <p class="room-sub" style="margin:10px 0 0">방 내용은 공개 실시간 서버를 거쳐요. 공개 서버라 누구나 볼 수 있어요. 닉네임은 별명으로 쓰고 개인정보는 적지 마세요.</p>
+      <p class="room-sub" style="margin:10px 0 0">방 내용은 방 코드로 암호화해서 보내요. 코드를 모르면 내용을 볼 수 없어요. 그래도 닉네임은 별명으로 쓰고 개인정보는 적지 마세요.</p>
     </section>
     </div>
     <div class="dash-side">
@@ -2006,15 +2016,18 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
   }
 
   /* ---------- 함께 뽑기 방 (공개 MQTT 브로커, 계정·키 불필요) ----------
-     방 코드가 곧 토픽 이름이라, 코드를 아는 사람만 같은 방을 구독해요.
-     각자 뽑은 지역은 retained 메시지로 올려서 늦게 들어온 사람도 바로 봐요.
-     공개 브로커라 누구나 토픽을 읽을 수 있으니 개인정보는 올리지 않아요. */
+     방 코드가 곧 입장 열쇠예요. 코드 없이는 입장할 수 없고,
+     뽑은 지역·당첨 결과·방 정보는 방 코드로 암호화(AES-GCM)해서 올려서
+     코드를 모르는 사람은 서버에 남은 내용을 봐도 읽을 수 없어요.
+     방은 만든 뒤 24시간이 지나면 만료되고, 남은 내용은 빈 메시지로 지워요. */
   var ROOM_BROKERS = [
     "wss://broker.emqx.io:8084/mqtt",
     "wss://broker.hivemq.com:8884/mqtt"
   ];
-  var ROOM_TTL = 24 * 60 * 60 * 1000; /* 하루 지난 뽑기는 무시 */
-  var room = { code:null, client:null, picks:{}, winner:null, connected:false };
+  var ROOM_TTL = 24 * 60 * 60 * 1000; /* 방 유지 시간: 24시간 */
+  var room = { code:null, client:null, picks:{}, winner:null, connected:false,
+               expiresAt:null, createdAt:null, expired:false, closed:false,
+               metaSeen:false, pendingMeta:false, expiryTimer:null, metaTimer:null };
   function roomClientId(){
     var id = null;
     try { id = localStorage.getItem("dubakwi-client-id"); } catch(e){}
@@ -2038,25 +2051,99 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     var rn = REGIONS[regionResult].name;
     return cityResult.name === rn ? rn : rn + " " + cityResult.name;
   }
-  function roomPublishPick(){
+  function roomIsOpen(){
+    /* 방 정보(만료 여부)를 확인하기 전에는 내용을 보여주지 않아요 */
+    return !!room.code && room.metaSeen && !room.expired && !room.closed &&
+      (!room.expiresAt || Date.now() < room.expiresAt);
+  }
+
+  /* ----- 방 코드로 암호화/복호화 ----- */
+  var roomKeyPromise = null, roomKeyCode = null;
+  function roomKey(){
+    if(roomKeyPromise && roomKeyCode === room.code) return roomKeyPromise;
+    roomKeyCode = room.code;
+    roomKeyPromise = (async function(){
+      if(!window.crypto || !crypto.subtle) throw new Error("no-crypto");
+      var raw = await crypto.subtle.digest("SHA-256",
+        new TextEncoder().encode("dubakwi-room-v2:" + room.code));
+      return crypto.subtle.importKey("raw", raw, { name:"AES-GCM" }, false,
+        ["encrypt", "decrypt"]);
+    })();
+    return roomKeyPromise;
+  }
+  function roomB64(bytes){
+    var bin = "";
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function roomUnb64(text){
+    var bin = atob(text), out = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  async function roomEncrypt(obj){
+    var key = await roomKey();
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var data = await crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, key,
+      new TextEncoder().encode(JSON.stringify(obj)));
+    return JSON.stringify({ v:2, iv:roomB64(iv), data:roomB64(new Uint8Array(data)) });
+  }
+  async function roomDecrypt(text){
+    var env = JSON.parse(text);
+    if(!env || env.v !== 2 || typeof env.iv !== "string" || typeof env.data !== "string")
+      throw new Error("not-encrypted");
+    var key = await roomKey();
+    var plain = await crypto.subtle.decrypt(
+      { name:"AES-GCM", iv:roomUnb64(env.iv) }, key, roomUnb64(env.data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  function roomPublish(topic, obj){
     if(!room.client || !room.connected) return;
+    var client = room.client;
+    roomEncrypt(obj).then(function(payload){
+      client.publish(topic, payload, { retain:true, qos:1 });
+    }).catch(function(){
+      roomStatus("암호화를 쓸 수 없는 브라우저라 방 내용을 보낼 수 없어요. 최신 브라우저로 열어 주세요.");
+    });
+  }
+  function roomClearTopic(topic){
+    if(room.client && room.connected)
+      room.client.publish(topic, "", { retain:true, qos:1 });
+  }
+  function roomPublishMeta(){
+    if(!room.expiresAt) return;
+    roomPublish(roomTopic("meta"), {
+      createdAt: room.createdAt || (room.expiresAt - ROOM_TTL),
+      expiresAt: room.expiresAt, closed: !!room.closed, ts: Date.now()
+    });
+  }
+  function roomPublishPick(){
+    if(!roomIsOpen() || !room.client || !room.connected) return;
     var dest = roomDest();
     if(!dest) return;
-    room.client.publish(roomTopic("pick", ROOM_ME), JSON.stringify({
+    roomPublish(roomTopic("pick", ROOM_ME), {
       nick: roomNick(), dest: dest, ts: Date.now()
-    }), { retain:true, qos:1 });
+    });
   }
   function roomClearPick(){
-    if(!room.client || !room.connected) return;
-    room.client.publish(roomTopic("pick", ROOM_ME), "", { retain:true, qos:1 });
+    if(!room.code) return;
+    roomClearTopic(roomTopic("pick", ROOM_ME));
   }
   window.__dubakwiRoomPick = roomPublishPick;
   window.__dubakwiRoomClearPick = roomClearPick;
 
+  function roomExpiryText(){
+    if(!room.expiresAt) return "";
+    var d = new Date(room.expiresAt);
+    var hh = ("0" + d.getHours()).slice(-2), mm = ("0" + d.getMinutes()).slice(-2);
+    return "이 방은 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " +
+      hh + ":" + mm + "까지 열려 있어요 (24시간 뒤 자동 삭제)";
+  }
   function roomRender(){
     var list = $("roomPicks");
-    var ids = Object.keys(room.picks).sort(function(a,b){
-      return room.picks[a].ts - room.picks[b].ts; });
+    var open = roomIsOpen();
+    var ids = open ? Object.keys(room.picks).sort(function(a,b){
+      return room.picks[a].ts - room.picks[b].ts; }) : [];
     /* 닉네임·지역은 외부에서 들어오는 값이라 innerHTML 없이 textContent로만 넣어요 */
     while(list.firstChild) list.removeChild(list.firstChild);
     function roomLi(cls, who, dest){
@@ -2066,7 +2153,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
       var d = document.createElement("span"); d.className = "dest"; d.textContent = dest;
       li.appendChild(w); li.appendChild(d); list.appendChild(li);
     }
-    if(!room.code){ /* 비워 둠 */ }
+    if(!open){ /* 코드가 없거나 만료된 방은 내용을 보여주지 않아요 */ }
     else if(!ids.length){
       roomLi("", "아직 뽑은 사람이 없어요", "돌림판을 돌려보세요");
     } else {
@@ -2078,9 +2165,10 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
                pk.nick + (id === ROOM_ME ? " (나)" : ""), pk.dest);
       });
     }
-    $("roomDrawRow").classList.toggle("room-hidden", !room.code || !ids.length);
+    $("roomExpiry").textContent = open ? roomExpiryText() : "";
+    $("roomDrawRow").classList.toggle("room-hidden", !open || !ids.length);
     var w = room.winner;
-    var showW = !!(room.code && w && Date.now() - w.ts < ROOM_TTL);
+    var showW = !!(open && w && Date.now() - w.ts < ROOM_TTL);
     $("roomWinner").classList.toggle("show", showW);
     if(showW){
       $("roomWinnerDest").textContent = w.dest;
@@ -2088,45 +2176,112 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
         new Date(w.ts).toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"});
     }
   }
-  function roomHandle(topic, payload){
+
+  /* 만료/닫힘 처리: 남은 뽑기·당첨 retained를 빈 값으로 지우고,
+     방 정보(meta)만 만료 표시로 남겨서 같은 링크로 다시 들어와도
+     방이 되살아나지 않게 해요. */
+  function roomExpireRoom(closedByMe){
+    if(room.expired && !closedByMe) { roomRender(); return; }
+    var wasClosed = room.closed;
+    room.expired = true;
+    if(!room.expiresAt) room.expiresAt = Date.now();
+    if(!room.createdAt) room.createdAt = room.expiresAt - ROOM_TTL;
+    room.metaSeen = true;
+    if(closedByMe) room.closed = true;
+    Object.keys(room.picks).forEach(function(id){
+      roomClearTopic(roomTopic("pick", id));
+    });
+    roomClearTopic(roomTopic("pick", ROOM_ME));
+    roomClearTopic(roomTopic("winner"));
+    room.picks = {}; room.winner = null;
+    if(room.connected && (closedByMe || !wasClosed)) roomPublishMeta();
+    if(room.expiryTimer){ clearTimeout(room.expiryTimer); room.expiryTimer = null; }
+    $("roomInRoom").classList.add("room-hidden");
+    $("roomJoinRow").classList.remove("room-hidden");
+    roomStatus(room.closed ? "닫힌 방이에요. 새 방을 만들어 주세요."
+                           : "만료된 방이에요. 새 방을 만들어 주세요.");
+    roomRender();
+  }
+  function roomArmExpiryTimer(){
+    if(room.expiryTimer){ clearTimeout(room.expiryTimer); room.expiryTimer = null; }
+    if(!room.expiresAt || room.expired) return;
+    var remain = room.expiresAt - Date.now();
+    if(remain <= 0){ roomExpireRoom(false); return; }
+    room.expiryTimer = setTimeout(function(){ roomExpireRoom(false); },
+      Math.min(remain + 500, 2147483647));
+  }
+  function roomApplyMeta(meta){
+    if(!meta || typeof meta.expiresAt !== "number") return;
+    room.metaSeen = true;
+    if(room.metaTimer){ clearTimeout(room.metaTimer); room.metaTimer = null; }
+    var createdAt = typeof meta.createdAt === "number" ? meta.createdAt : null;
+    var expiresAt = meta.expiresAt;
+    /* 만료 시각을 임의로 늘린 방 정보는 만든 시각 + 24시간으로 제한해요 */
+    if(createdAt && expiresAt - createdAt > ROOM_TTL + 5*60*1000)
+      expiresAt = createdAt + ROOM_TTL;
+    /* 이미 아는 만료 시각보다 늦게 미루는 정보는 받지 않아요 */
+    if(!room.expiresAt || expiresAt < room.expiresAt){
+      room.expiresAt = expiresAt;
+      if(createdAt) room.createdAt = createdAt;
+    }
+    if(meta.closed) room.closed = true;
+    if(room.closed || Date.now() >= room.expiresAt){
+      roomExpireRoom(false);
+    } else {
+      roomArmExpiryTimer();
+      roomStatus("연결됐어요. 링크나 방 코드를 공유하고 각자 돌림판을 돌려보세요.");
+      roomPublishPick();
+      roomRender();
+    }
+  }
+
+  async function roomHandle(topic, payload){
     var parts = topic.split("/");
-    var kind = parts[parts.length - 2], who = parts[parts.length - 1];
-    if(parts[parts.length - 1] === "winner"){ kind = "winner"; who = null; }
+    var last = parts[parts.length - 1];
+    var kind = (last === "winner" || last === "meta") ? last : parts[parts.length - 2];
+    var who = (kind === "pick") ? last : null;
     var text = payload ? payload.toString() : "";
-    /* 하루 지난 retained는 화면에서 무시하는 데서 끝내지 않고 빈 메시지로 지워요.
-       (토픽은 dubakwi-travel/v1/room/ 고유 prefix라 다른 프로젝트와 안 겹쳐요) */
-    function roomExpire(topicName){
-      if(room.client && room.connected)
-        room.client.publish(topicName, "", { retain:true, qos:1 });
+    if(!text){
+      if(kind === "pick"){ delete room.picks[who]; roomRender(); }
+      else if(kind === "winner"){ room.winner = null; roomRender(); }
+      return;
+    }
+    var obj;
+    try {
+      obj = await roomDecrypt(text);
+    } catch(e){
+      /* 암호화 안 된 옛 내용이나 코드가 달라 못 읽는 내용은 보여주지 않고 지워요 */
+      roomClearTopic(topic);
+      return;
+    }
+    if(kind === "meta"){ roomApplyMeta(obj); return; }
+    if(room.expired || room.closed ||
+       (room.expiresAt && Date.now() >= room.expiresAt)){
+      /* 만료·닫힌 방에 남은 내용은 바로 빈 값으로 정리해요.
+         방 정보를 아직 못 받은 경우엔 지우지 않고, 확인될 때까지 화면에만 안 보여줘요. */
+      roomClearTopic(topic);
+      return;
     }
     if(kind === "pick"){
-      if(!text){ delete room.picks[who]; roomRender(); return; }
-      try {
-        var pk = JSON.parse(text);
-        if(pk && typeof pk.dest === "string" && typeof pk.ts === "number"){
-          if(Date.now() - pk.ts >= ROOM_TTL || pk.ts - Date.now() > 5*60*1000){
-            delete room.picks[who]; roomExpire(topic);
-          } else {
-            room.picks[who] = { nick:String(pk.nick || "라이더").slice(0,12),
-                                dest:pk.dest.slice(0,40), ts:pk.ts };
-          }
+      if(obj && typeof obj.dest === "string" && typeof obj.ts === "number"){
+        if(Date.now() - obj.ts >= ROOM_TTL || obj.ts - Date.now() > 5*60*1000){
+          delete room.picks[who]; roomClearTopic(topic);
+        } else if(!room.picks[who] || obj.ts >= room.picks[who].ts){
+          room.picks[who] = { nick:String(obj.nick || "라이더").slice(0,12),
+                              dest:obj.dest.slice(0,40), ts:obj.ts };
         }
-      } catch(e){}
+      }
       roomRender();
     } else if(kind === "winner"){
-      if(!text){ room.winner = null; roomRender(); return; }
-      try {
-        var w = JSON.parse(text);
-        if(w && typeof w.dest === "string" && typeof w.ts === "number"){
-          if(Date.now() - w.ts >= ROOM_TTL || w.ts - Date.now() > 5*60*1000){
-            room.winner = null; roomExpire(topic);
-          } else {
-            room.winner = { dest:w.dest.slice(0,40),
-                            nick:String(w.nick || "라이더").slice(0,12),
-                            pickId:String(w.pickId || ""), ts:w.ts };
-          }
+      if(obj && typeof obj.dest === "string" && typeof obj.ts === "number"){
+        if(Date.now() - obj.ts >= ROOM_TTL || obj.ts - Date.now() > 5*60*1000){
+          room.winner = null; roomClearTopic(topic);
+        } else if(!room.winner || obj.ts >= room.winner.ts){
+          room.winner = { dest:obj.dest.slice(0,40),
+                          nick:String(obj.nick || "라이더").slice(0,12),
+                          pickId:String(obj.pickId || ""), ts:obj.ts };
         }
-      } catch(e){}
+      }
       roomRender();
     }
   }
@@ -2140,7 +2295,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
   }
   function roomConnect(brokerIdx){
     if(!room.code) return;
-    roomStatus("방에 연결하는 중…");
+    if(!room.expired) roomStatus("방에 연결하는 중…");
     var client = window.mqtt.connect(ROOM_BROKERS[brokerIdx], {
       clientId: "dubakwi-" + ROOM_ME + "-" + Math.random().toString(36).slice(2,6),
       clean: true, connectTimeout: 8000, reconnectPeriod: 4000
@@ -2150,45 +2305,96 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     client.on("connect", function(){
       settled = true;
       room.connected = true;
-      client.subscribe([roomTopic("pick") + "/+", roomTopic("winner")], { qos:1 });
-      roomStatus("연결됐어요. 링크를 공유하고 각자 돌림판을 돌려보세요.");
-      roomPublishPick(); /* 방 들어오기 전에 뽑아둔 게 있으면 바로 올려요 */
+      client.subscribe([roomTopic("meta"), roomTopic("pick") + "/+",
+                        roomTopic("winner")], { qos:1 });
+      if(room.pendingMeta){ room.pendingMeta = false; roomPublishMeta(); }
+      if(room.expired){
+        /* 만료된 방에 다시 붙었으면 남은 내용을 마저 정리해요 */
+        Object.keys(room.picks).forEach(function(id){
+          roomClearTopic(roomTopic("pick", id));
+        });
+        roomClearTopic(roomTopic("winner"));
+        roomPublishMeta();
+      } else {
+        roomStatus("연결됐어요. 링크나 방 코드를 공유하고 각자 돌림판을 돌려보세요.");
+        roomPublishPick(); /* 방 들어오기 전에 뽑아둔 게 있으면 바로 올려요 */
+        /* 방 정보가 없는 옛 방이면, 잠시 기다렸다가 지금부터 24시간으로 이어받아요 */
+        if(!room.metaSeen && !room.metaTimer){
+          room.metaTimer = setTimeout(function(){
+            room.metaTimer = null;
+            if(!room.code || room.metaSeen || room.expired) return;
+            var oldest = null;
+            Object.keys(room.picks).forEach(function(id){
+              if(oldest === null || room.picks[id].ts < oldest) oldest = room.picks[id].ts;
+            });
+            room.createdAt = oldest || Date.now();
+            room.expiresAt = room.createdAt + ROOM_TTL;
+            room.metaSeen = true;
+            roomPublishMeta();
+            if(Date.now() >= room.expiresAt) roomExpireRoom(false);
+            else { roomArmExpiryTimer(); roomPublishPick(); roomRender(); }
+          }, 4000);
+        }
+      }
+      roomRender();
     });
     client.on("message", roomHandle);
     client.on("offline", function(){
       room.connected = false;
-      roomStatus("연결이 끊겼어요. 다시 연결하는 중…");
+      if(!room.expired) roomStatus("연결이 끊겼어요. 다시 연결하는 중…");
     });
     client.on("error", function(){
       if(settled || !room.code) return;
       settled = true;
       try { client.end(true); } catch(e){}
       if(brokerIdx + 1 < ROOM_BROKERS.length) roomConnect(brokerIdx + 1);
-      else roomStatus("실시간 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.");
+      else if(!room.expired)
+        roomStatus("실시간 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.");
     });
   }
-  function roomJoin(code){
+  function roomJoin(code, create){
+    /* 이전 방 연결이 남아 있으면 정리해요 */
+    if(room.client){ try { room.client.end(true); } catch(e){} }
+    if(room.expiryTimer) clearTimeout(room.expiryTimer);
+    if(room.metaTimer) clearTimeout(room.metaTimer);
     room.code = code;
+    room.client = null; room.connected = false;
     room.picks = {}; room.winner = null;
+    room.expired = false; room.closed = false;
+    room.metaSeen = !!create; room.pendingMeta = !!create;
+    room.expiryTimer = null; room.metaTimer = null;
+    roomKeyPromise = null; roomKeyCode = null;
+    if(create){
+      room.createdAt = Date.now();
+      room.expiresAt = room.createdAt + ROOM_TTL;
+    } else {
+      room.createdAt = null; room.expiresAt = null;
+    }
     $("roomCodeText").textContent = code;
     $("roomJoinRow").classList.add("room-hidden");
     $("roomInRoom").classList.remove("room-hidden");
     roomRender();
+    roomArmExpiryTimer();
     roomStatus("실시간 기능을 불러오는 중…");
     try { localStorage.setItem("dubakwi-room-nick", roomNick()); } catch(e){}
     roomLoadMqtt(function(ok){
       if(!ok){ roomStatus("실시간 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
-      roomConnect(0);
+      if(room.code === code) roomConnect(0);
     });
   }
   function roomLeave(){
     if(room.client){
-      roomClearPick();
+      if(roomIsOpen()) roomClearPick();
       var c = room.client;
       setTimeout(function(){ try { c.end(true); } catch(e){} }, 300);
     }
+    if(room.expiryTimer) clearTimeout(room.expiryTimer);
+    if(room.metaTimer) clearTimeout(room.metaTimer);
     room.code = null; room.client = null; room.connected = false;
     room.picks = {}; room.winner = null;
+    room.expiresAt = null; room.createdAt = null;
+    room.expired = false; room.closed = false; room.metaSeen = false;
+    room.pendingMeta = false; room.expiryTimer = null; room.metaTimer = null;
     $("roomJoinRow").classList.remove("room-hidden");
     $("roomInRoom").classList.add("room-hidden");
     roomStatus("");
@@ -2200,17 +2406,38 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
   function roomMakeCode(){
     var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; /* 헷갈리는 글자 제외 */
     var out = "";
-    for(var i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    for(var i = 0; i < 12; i++) out += chars[Math.floor(Math.random() * chars.length)];
     return out;
   }
-  $("roomCreateBtn").addEventListener("click", function(){
+  function roomCreate(){
     var code = roomMakeCode();
     if(window.history && history.replaceState){
       history.replaceState(null, "", location.pathname + "?room=" + code);
     }
-    roomJoin(code);
+    roomJoin(code, true);
+  }
+  $("roomCreateBtn").addEventListener("click", roomCreate);
+  $("roomJoinBtn").addEventListener("click", function(){
+    var code = ($("roomCodeInput").value || "").trim().toUpperCase()
+      .replace(/[^A-Z0-9]/g, "");
+    if(code.length < 4){
+      roomStatus("공유받은 방 코드를 입력해 주세요. 코드 없이는 방에 들어갈 수 없어요.");
+      return;
+    }
+    if(window.history && history.replaceState){
+      history.replaceState(null, "", location.pathname + "?room=" + code);
+    }
+    var chk = $("gachaCheck");
+    if(chk && !chk.checked){ chk.checked = true; chk.dispatchEvent(new Event("change")); }
+    roomJoin(code, false);
   });
   $("roomLeaveBtn").addEventListener("click", roomLeave);
+  $("roomCloseBtn").addEventListener("click", function(){
+    if(!room.code || room.expired) return;
+    if(window.confirm &&
+       !window.confirm("방을 닫으면 모두에게 방 내용이 사라져요. 닫을까요?")) return;
+    roomExpireRoom(true);
+  });
   $("roomCopyBtn").addEventListener("click", function(){
     var url = location.origin + location.pathname + "?room=" + room.code;
     function done(){ roomStatus("링크를 복사했어요. 카톡 등에 붙여넣어 공유하세요."); }
@@ -2234,19 +2461,22 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
   });
   $("roomDrawBtn").addEventListener("click", function(){
     var ids = Object.keys(room.picks);
-    if(!ids.length || !room.client || !room.connected) return;
+    if(!ids.length || !roomIsOpen() || !room.client || !room.connected) return;
     var pickId = ids[Math.floor(Math.random() * ids.length)];
-    room.client.publish(roomTopic("winner"), JSON.stringify({
+    roomPublish(roomTopic("winner"), {
       dest: room.picks[pickId].dest, nick: roomNick(),
       pickId: pickId, ts: Date.now()
-    }), { retain:true, qos:1 });
+    });
   });
   $("roomNick").addEventListener("change", function(){
     try { localStorage.setItem("dubakwi-room-nick", roomNick()); } catch(e){}
     roomPublishPick();
   });
-  /* 폰 화면을 껐다 켜거나 앱을 오가면 소켓이 죽어 있을 수 있어 바로 재연결해요 */
+  /* 폰 화면을 껐다 켜거나 앱을 오가면 소켓이 죽어 있을 수 있어 바로 재연결해요.
+     그사이 만료 시각이 지났으면 만료 처리부터 해요. */
   function roomWake(){
+    if(room.code && room.expiresAt && !room.expired && Date.now() >= room.expiresAt)
+      roomExpireRoom(false);
     if(!room.code || !room.client || room.connected) return;
     try { room.client.reconnect(); } catch(e){}
   }
@@ -2255,7 +2485,8 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
   });
   window.addEventListener("online", roomWake);
   window.addEventListener("pageshow", roomWake);
-  /* 링크(?room=코드)로 들어오면 바로 그 방에 들어가고 돌림판을 펼쳐요 */
+  /* 링크(?room=코드)로 들어오면 바로 그 방에 들어가고 돌림판을 펼쳐요.
+     코드가 없으면 방 내용은 보이지 않아요. */
   (function roomInit(){
     try {
       var savedNick = localStorage.getItem("dubakwi-room-nick");
@@ -2265,7 +2496,9 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     if(m){
       var chk = $("gachaCheck");
       if(chk && !chk.checked){ chk.checked = true; chk.dispatchEvent(new Event("change")); }
-      roomJoin(m[1].toUpperCase());
+      roomJoin(m[1].toUpperCase(), false);
+    } else {
+      roomRender();
     }
   })();
 
