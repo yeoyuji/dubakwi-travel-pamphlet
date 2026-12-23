@@ -102,7 +102,7 @@
   .gacha-head h2{margin:0;font-size:22px}
   .gacha-head p{margin:0;color:var(--dash-sub);font-size:13px}
   .wheels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
-  @media (max-width:720px){ .wheels{grid-template-columns:1fr} }
+  @media (max-width:720px){ .wheels{grid-template-columns:1fr 1fr;gap:8px} .wheel-card{padding:10px 6px;border-radius:14px} .wheel-card h3{font-size:14px;margin-bottom:6px} .wheel-stage{width:min(160px,42vw)} .hub{width:40px;height:40px;font-size:10px;border-width:2px} .pointer{border-left-width:9px;border-right-width:9px;border-top-width:16px;top:-4px} .spin-btn{font-size:13px;padding:9px 6px;min-height:42px;margin-top:10px} }
   .wheel-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
     border-radius:18px;padding:18px 16px;text-align:center}
   .wheel-card h3{margin:0 0 2px;font-size:17px}
@@ -274,6 +274,35 @@
   .city-bar button{border:1.5px solid var(--warn-line);background:transparent;color:var(--warn-ink);
     border-radius:999px;font-family:inherit;font-size:13px;font-weight:800;padding:6px 14px;cursor:pointer}
   .wheel-card .pool-note{font-size:12px;color:var(--dash-sub);margin:10px 0 0;min-height:16px}
+
+  /* ---------- 함께 뽑기 방 ---------- */
+  .room-box{margin-top:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
+    border-radius:14px;padding:14px 16px}
+  .room-box h2{margin:0;font-size:17px}
+  .room-box .room-sub{margin:4px 0 10px;color:var(--dash-sub);font-size:12.5px;line-height:1.5}
+  .room-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .room-row input{flex:1 1 130px;min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.25);
+    background:rgba(0,0,0,.25);color:var(--dash-ink);padding:8px 12px;font:inherit;font-size:14px}
+  .room-btn{min-height:42px;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;
+    font-weight:800;cursor:pointer;background:var(--accent);color:#fff}
+  .room-btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.35);color:var(--dash-ink)}
+  .room-btn:disabled{opacity:.45;cursor:default}
+  .room-code{font-size:20px;font-weight:800;letter-spacing:.14em;color:#ffd43b}
+  .room-status{margin:10px 0 0;font-size:13px;color:var(--dash-sub)}
+  .room-picks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+  .room-picks li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;
+    background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.10);border-radius:10px;padding:8px 12px;font-size:14px}
+  .room-picks .who{color:var(--dash-sub);font-size:12.5px;white-space:nowrap}
+  .room-picks .dest{font-weight:800;text-align:right}
+  .room-picks li.me{border-color:#ffd43b}
+  .room-picks li.won{background:rgba(255,212,59,.16);border-color:#ffd43b}
+  .room-winner{display:none;margin-top:12px;background:rgba(255,212,59,.14);
+    border:1.5px solid #ffd43b;border-radius:12px;padding:12px 14px;text-align:center}
+  .room-winner.show{display:block}
+  .room-winner .w-label{font-size:12px;color:var(--dash-sub);font-weight:700}
+  .room-winner .w-dest{font-size:24px;color:#ffd43b;line-height:1.3}
+  .room-winner .w-by{font-size:12.5px;color:var(--dash-sub)}
+  .room-hidden{display:none !important}
 </style>
 </head>
 <body>
@@ -287,14 +316,10 @@
       추가했으면 하는 구간이 있다면<br />
       <a class="email" href="mailto:yxzi0416@gmail.com">yxzi0416@gmail.com</a> 으로 살짝 알려주세요 — 같이 채워가요!</p>
     <div class="stats">
-      <div class="stat"><b>247</b>개 코스</div>
-      <div class="stat"><b>16</b>개 광역자치단체</div>
-      <div class="stat"><b>227</b>개 기초자치단체</div>
+      <div class="stat"><b>252</b>개 코스</div>
       <div class="stat"><b>91</b>곳 함께 들릴 만한 곳</div>
       <div class="stat"><b>99</b>곳 지역별 카페</div>
-      <div class="stat"><b>2026.7.1</b> 행정구역 기준</div>
     </div>
-
     <label class="gacha-toggle" for="gachaCheck">
       <input id="gachaCheck" type="checkbox" />
       <span>
@@ -302,6 +327,34 @@
         <span class="t2">체크하면 사진 대신 광역자치단체 → 기초자치단체 돌림판이 나와요</span>
       </span>
     </label>
+    <section class="room-box" id="roomBox" aria-label="함께 뽑기 방">
+      <h2>함께 뽑기 방</h2>
+      <p class="room-sub">방을 만들고 링크를 공유하면, 같은 방 사람들이 각자 돌림판으로 뽑은 지역이 여기에 실시간으로 모여요. 모인 지역 중에서 랜덤으로 하나를 뽑을 수도 있어요.</p>
+      <div class="room-row" id="roomJoinRow">
+        <input id="roomNick" type="text" maxlength="12" placeholder="닉네임 (예: 유지)" aria-label="닉네임" />
+        <button class="room-btn" id="roomCreateBtn" type="button">방 만들기</button>
+      </div>
+      <div id="roomInRoom" class="room-hidden">
+        <div class="room-row">
+          <span>방 코드</span><span class="room-code" id="roomCodeText"></span>
+        </div>
+        <div class="room-row" style="margin-top:8px">
+          <button class="room-btn" id="roomCopyBtn" type="button">링크 복사</button>
+          <button class="room-btn ghost" id="roomLeaveBtn" type="button">방 나가기</button>
+        </div>
+      </div>
+      <p class="room-status" id="roomStatus" role="status"></p>
+      <ul class="room-picks" id="roomPicks"></ul>
+      <div class="room-row room-hidden" id="roomDrawRow" style="margin-top:12px">
+        <button class="room-btn" id="roomDrawBtn" type="button">모인 지역 중 랜덤 뽑기</button>
+      </div>
+      <div class="room-winner" id="roomWinner" aria-live="polite">
+        <div class="w-label">이번 목적지는</div>
+        <div class="w-dest display" id="roomWinnerDest"></div>
+        <div class="w-by" id="roomWinnerBy"></div>
+      </div>
+      <p class="room-sub" style="margin:10px 0 0">방 내용은 공개 실시간 서버를 거쳐요. 방 코드를 아는 사람은 뽑은 지역을 볼 수 있으니, 닉네임 외 개인정보는 적지 마세요.</p>
+    </section>
     </div>
     <div class="dash-side">
     <figure class="hero-img" id="heroImg">
@@ -312,12 +365,10 @@
     <div class="gacha" id="gachaPanel" aria-hidden="true">
       <div class="gacha-head">
         <h2 class="display" id="gachaTitle">어디로 달릴까요?</h2>
-        <p>두 돌림판 모두 칸은 어/디/로/갈/까/? 6칸으로 고정이에요. 후보는 칸 뒤에 숨어 있고, 돌릴 때마다 새로 섞여서 같은 칸에 걸려도 결과가 달라질 수 있어요. 1번 후보는 광역자치단체 16개, 2번 후보는 뽑힌 지역의 기초자치단체 전부예요(서울 25개 구, 경기 31개 시·군, 충남 논산시·계룡시·금산군 등 15개 시·군처럼요). 세종은 기초자치단체가 없어 세종시 자체가, 제주는 행정시인 제주시·서귀포시 중 하나가 나와요. 기회는 돌림판마다 한 번씩.</p>
       </div>
       <div class="wheels">
         <div class="wheel-card" id="wheelCard0">
-          <h3>1번 돌림판 · 광역자치단체</h3>
-          <p class="chance" id="chance0">어 / 디 / 로 / 갈 / 까 / ? — 돌리면 지역이 공개돼요</p>
+          <h3>1번 돌림판</h3>
           <div class="wheel-stage">
             <div class="pointer"></div>
             <svg viewBox="0 0 200 200" role="img" aria-label="광역자치단체 돌림판">
@@ -326,12 +377,10 @@
             <div class="hub">랜덤<br />가챠</div>
           </div>
           <button class="spin-btn" id="spin0" type="button">1번 돌리기 (광역자치단체)</button>
-          <p class="pool-note">6칸 뒤에 광역자치단체 16개가 숨어 있어요 · 돌릴 때마다 새로 섞여요</p>
           <div class="result" id="result0"></div>
         </div>
         <div class="wheel-card" id="wheelCard1">
-          <h3>2번 돌림판 · 기초자치단체</h3>
-          <p class="chance" id="chance1">어 / 디 / 로 / 갈 / 까 / ? — 1번을 먼저 돌려주세요</p>
+          <h3>2번 돌림판</h3>
           <div class="wheel-stage">
             <div class="pointer"></div>
             <svg viewBox="0 0 200 200" role="img" aria-label="기초자치단체 돌림판">
@@ -340,7 +389,6 @@
             <div class="hub">랜덤<br />가챠</div>
           </div>
           <button class="spin-btn" id="spin1" type="button" disabled>1번 먼저 돌리기</button>
-          <p class="pool-note" id="poolNote">1번에서 뽑힌 지역의 기초자치단체 전부가 6칸 뒤에 숨어 있어요 (서울 25개 구, 경기 31개 시·군처럼 전부요)</p>
           <div class="result" id="result1"></div>
         </div>
       </div>
@@ -844,13 +892,16 @@ SOUTH_COURSES.forEach(function(c){ c.p = PROV_INDEX[c.pid]; c.cities = c.cities.
   delete c.pid;
   COURSES.push(c);
 });
-var CAFES = [{"pid": "seoul", "cities": ["종로구"], "n": "테르트르", "a": "서울특별시 종로구 낙산5길 46", "d": "낙산5길, 서울 전경·노을·야경 루프탑 뷰 카페", "rating": "다이닝코드 4.3 (리뷰 24건)", "url": "https://www.diningcode.com/profile.php?rid=vzFceB8xK89n"}, {"pid": "seoul", "cities": ["종로구"], "n": "널담은공간 경복궁점", "a": "서울특별시 종로구 삼청로 24", "d": "삼청로, 루프탑에서 경복궁·노을 뷰", "rating": "", "url": "https://kr.trip.com/moments/detail/seoul-234-16279716/"}, {"pid": "seoul", "cities": ["중구"], "n": "정동전망대 카페 다락", "a": "서울특별시 중구 덕수궁길 15 서울시청 서소문청사 1동 13층", "d": "서울시청 서소문별관 13층, 덕수궁·정동 전망, 가성비 메뉴", "rating": "뽈레 3.7 (리뷰 41개)", "url": "https://polle.com/place/3Ashy4/%EC%A0%95%EB%8F%99%EC%A0%84%EB%A7%9D%EB%8C%94%20%EC%B9%B4%ED%8E%98%20%EB%8B%A4%EB%9D%BD"}, {"pid": "seoul", "cities": ["마포구"], "n": "카페 공명 홍대점", "a": "서울특별시 마포구 와우산로17길 11-8", "d": "상수역 인근, 통메론산도 등 디저트, 테라스·루프탑", "rating": "네이버 4.92 (방문자 리뷰 8,283건, 2026-12-21 조회 인용)", "url": "https://eatrank.co.kr/%ED%99%8D%EB%8C%80-%EC%B9%B4%ED%8E%98"}, {"pid": "seoul", "cities": ["마포구"], "n": "카페 공명 연남점", "a": "서울특별시 마포구 연희로 11 1층", "d": "홍대입구역 인근, 통메론케이크·크루아상 인기", "rating": "네이버 4.7 (방문자 리뷰 12,041건, 2026-12-21 조회 인용)", "url": "https://eatrank.co.kr/%ED%99%8D%EB%8C%80-%EC%B9%B4%ED%8E%98"}, {"pid": "seoul", "cities": ["종로구"], "n": "어니언 안국", "a": "서울특별시 종로구 계동길 5", "d": "계동길 한옥 베이커리 카페, 브런치·빵 인기", "rating": "4.2 (평가 4,664건)", "url": "https://exa.ai/library/places?ids=9fbj0ysz3k8%2Cmzs8grmb2rz%2Cbyvnzgfdpyt%2Cl57xlx7z2yn%2Cr9681q1hblh%2C55mmxtxx9z9%2Cpz907xqvhlb%2Cn4k88xghcfy%2Ctsyw76ntq34%2Cfwbdk5c3bjn&lang=ko"}, {"pid": "seoul", "cities": ["용산구"], "n": "테디뵈르하우스 용산점", "a": "서울특별시 용산구 한강대로40가길 42 1층", "d": "베이커리·디저트 후기 다수, 반려견 동반 가능으로 소개", "rating": "네이버 4.84 (리뷰 15,984건)", "url": "https://hamgae.com/places/seoul/cafes/"}, {"pid": "seoul", "cities": ["중구"], "n": "피롤츠커피하우스 회현점", "a": "서울특별시 중구 퇴계로10길 6 지상 2층", "d": "회현역 인근, 비엔나 커피·카라멜푸딩", "rating": "네이버 4.87 (방문자 리뷰 5,202건, 2026-12-21 조회 인용)", "url": "https://eatrank.co.kr/%EB%82%A8%EB%8C%80%EB%AC%B8-%EC%B9%B4%ED%8E%98"}, {"pid": "seoul", "cities": ["종로구"], "n": "산1-1", "a": "서울특별시 종로구 낙산성곽서1길 25", "d": "대학로·낙산, 남산타워와 서울 전경, 바위를 살린 인테리어", "rating": "데이트팝 4.9 (393)", "url": "https://datepop.co.kr/spots/14274/ko"}, {"pid": "seoul", "cities": ["송파구"], "n": "오픈플레이트 (OPEN PLATE)", "a": "서울특별시 송파구 백제고분로43길 10, 1층 (송파동)", "d": "송파동 백제고분로43길 카페", "rating": "", "url": ""}, {"pid": "incheon", "cities": ["영종구"], "n": "미음", "a": "인천광역시 영종구 마시란로 119", "d": "영종도 마시안해변 앞 대형 오션뷰 베이커리, ㅁ자형 중정·루프탑·일몰", "rating": "네이버 4.42 (리뷰 4,632건, 2026-09 기준 인용)", "url": "https://www.cafezoa.com/cafe/mieum-yeongjongdo"}, {"pid": "incheon", "cities": ["영종구"], "n": "C27다운타운", "a": "인천광역시 영종구 마시란로 63", "d": "마시안해변, 치즈케이크 27종, 층별 도시 콘셉트·테라스 바다뷰", "rating": "", "url": "https://itour.incheon.go.kr/thmtour/thmtour/detail.do?cotId=ITA21120115360428198"}, {"pid": "incheon", "cities": ["영종구"], "n": "마시안제빵소", "a": "인천광역시 영종구 마시란로 155", "d": "마시안해변 대형 베이커리, 연탄식빵 시그니처, 루프탑 일몰", "rating": "방문자 리뷰 10,698건 (2026-10-26 조회 인용)", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EB%A7%88%EC%8B%9C%EC%95%88%EC%A0%9C%EB%B9%B5%EC%86%8C"}, {"pid": "incheon", "cities": ["영종구"], "n": "바다앞테라스", "a": "인천광역시 영종구 은하수로 10 더테라스프라자 5층", "d": "영종도 구읍뱃터, 넓은 루프탑·수평선 일몰, 베이커리", "rating": "", "url": "https://www.tourtoctoc.com/news/articleView.html?idxno=9944"}, {"pid": "incheon", "cities": ["영종구"], "n": "엠클리프", "a": "인천광역시 영종구 마시란로 51-30", "d": "영종도 마시안해변 끝 절벽 위 통유리 오션뷰·노을", "rating": "", "url": "https://koreamate.co.kr/place/2808044"}, {"pid": "incheon", "cities": ["영종구"], "n": "차덕분", "a": "인천광역시 영종구 은하수로 12 뱃터프라자 8층 802호", "d": "영종도 구읍뱃터 뱃터프라자 8층, 바다 배경 다도·평상 창가석", "rating": "", "url": "https://www.diningcode.com/profile.php?rid=ybcxVyKrwmSe"}, {"pid": "gyeonggi", "cities": ["김포시"], "n": "477롱블랙", "a": "경기도 김포시 고촌읍 금포로 485-22 2층", "d": "고촌읍 금포로 485-22 2층 (금포로 477에서 이전), 한강 제방도로 라이더 카페, 바이크 전용 주차·베이커리", "rating": "", "url": "https://www.kmnews.net/RIDERCAFE/?bmode=view&idx=13920175"}, {"pid": "gyeonggi", "cities": ["성남시"], "n": "뱅어스(BANGERS)", "a": "경기도 성남시 수정구 대왕판교로 966 102호", "d": "대왕판교로, 클래식 바이크·자동차 감성 라이더 카페, 19:00~01:00", "rating": "", "url": "https://www.kmnews.net/RIDERCAFE/?bmode=view&idx=11037267"}, {"pid": "gyeonggi", "cities": ["남양주시"], "n": "밝은광장 바이크 카페", "a": "경기도 남양주시 조안면 운길산로 21", "d": "조안면 운길산로, 라이더·사이클리스트 휴식처로 소개, 주말 혼잡", "rating": "4.2 (리뷰 274건)", "url": "https://exa.ai/library/place/fs73nvk67lv"}, {"pid": "gyeonggi", "cities": ["남양주시"], "n": "아유스페이스", "a": "경기도 남양주시 화도읍 북한강로1462번길 71", "d": "화도읍 북한강 뷰, 3,500평 부지 대형 베이커리·정원·갤러리", "rating": "", "url": "https://ggtour.or.kr/recommend-travel/course/bc5ef9f6-fd31-4a0a-b356-4c203dc69589"}, {"pid": "gyeonggi", "cities": ["남양주시"], "n": "봉주르 팔당", "a": "경기도 남양주시 조안면 다산로 478-56", "d": "조안면 팔당호 앞, 잔디 정원·루프탑 600석 이상, 반려견 동반", "rating": "", "url": "https://bonjour-paldang.com/"}, {"pid": "gyeonggi", "cities": ["고양시"], "n": "포레스트아웃팅스", "a": "경기도 고양시 일산동구 고양대로 1124", "d": "일산동구 고양대로, 유리온실 같은 실내 숲 대형 카페", "rating": "", "url": "https://www.informaticsview.com/news/articleView.html?idxno=1766"}, {"pid": "gyeonggi", "cities": ["파주시"], "n": "레드파이프", "a": "경기도 파주시 지목로 17-7", "d": "지목로, 강 뷰 대형 베이커리·브런치", "rating": "4.3 (평가 980건)", "url": "https://koreamate.co.kr/place/2798801"}, {"pid": "gyeonggi", "cities": ["파주시"], "n": "더티트렁크", "a": "경기도 파주시 지목로 114 1층, 2층", "d": "문발동 지목로 대형 카페, 리뷰 수 많은 파주 대표 카페 중 하나", "rating": "3.9 (평가 5,416건)", "url": "https://place.hongsi.io/p/b3625276-0133-43c5-ba54-3e59ef91c92b"}, {"pid": "gyeonggi", "cities": ["가평군"], "n": "리버레인", "a": "경기도 가평군 청평면 북한강로 2141-3", "d": "청평면 북한강로, 민트색 건물·통유리 북한강뷰 대형 카페", "rating": "", "url": "https://daynote.blog/%ea%b2%bd%ea%b8%b0%eb%8f%84-%ea%b0%80%ed%8f%89-%eb%8c%80%ed%98%95-%ec%b9%b4%ed%8e%98-top-5-%eb%a6%ac%eb%b2%84%eb%a0%88%ec%9d%b8%c2%b7%eb%a9%94%ec%bd%a9%ec%bd%b4%ed%8e%98%c2%b7%ec%9e%90%ec%9e%a0157/"}, {"pid": "gyeonggi", "cities": ["양평군"], "n": "카페리노", "a": "경기도 양평군 양서면 양수로152번길 32-1", "d": "두물머리 인근, 직접 로스팅·베이커리, 북한강·양수대교 뷰", "rating": "", "url": "https://triple.guide/articles/9d997372-8926-4480-aeb9-2242c4c2453e"}, {"pid": "gangwon", "cities": ["고성군"], "n": "태시트", "a": "강원특별자치도 고성군 토성면 청간정길 25-2", "d": "토성면 청간해변, 조용한 오션뷰, 솔티 카라멜 휘낭시에·태시트 라떼", "rating": "", "url": "https://koreamate.co.kr/place/2839784"}, {"pid": "gangwon", "cities": ["속초시"], "n": "셜터(SHLTR)", "a": "강원특별자치도 속초시 청호해안길 97", "d": "청호해안길 올블랙 대형 오션뷰, 울산바위 디저트·시그니처 블랙/화이트", "rating": "네이버 4.87 (방문자 리뷰 12,299건, 2026-10-13 조회 인용)", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EC%85%9C%ED%84%B0"}, {"pid": "gangwon", "cities": ["고성군"], "n": "바다정원", "a": "강원특별자치도 고성군 토성면 버리깨길 23", "d": "토성면 속초카페거리, 소나무숲·정원 대형 베이커리 오션뷰, 넓은 주차", "rating": "방문자 리뷰 21,373건 인용 (2026-11-20 반영)", "url": "https://matple.com/place-detail?id=2nKxvdkx"}, {"pid": "gangwon", "cities": ["강릉시"], "n": "테라로사 커피공장 강릉본점", "a": "강원특별자치도 강릉시 구정면 현천길 7", "d": "구정면 현천길, 커피공장·박물관·레스토랑 복합공간, 핸드드립·베이커리", "rating": "다이닝코드 4.2 (리뷰 156건)", "url": "https://www.diningcode.com/profile.php?rid=wDkXSfj2qk2T"}, {"pid": "gangwon", "cities": ["강릉시"], "n": "카페 툇마루", "a": "강원특별자치도 강릉시 난설헌로 232", "d": "난설헌로, 흑임자 크림 툇마루 커피, 주말 웨이팅으로 유명", "rating": "3.9 (2,088명)", "url": "https://koreamate.co.kr/place/2844107"}, {"pid": "gangwon", "cities": ["강릉시"], "n": "카페 곳;", "a": "강원특별자치도 강릉시 사천면 진리해변길 143", "d": "사천면, 건물 전체 통유리 바다뷰, 옥상 천국의 계단 포토존", "rating": "", "url": "https://en.loyqu.com/korea/gangneung/place/5aeec2ca-44ef-11f0-8844-0ad70370206b"}, {"pid": "gangwon", "cities": ["속초시"], "n": "어나더블루", "a": "강원특별자치도 속초시 장사항해안길 61", "d": "장사항 바다 통유리·루프탑, 직접 로스팅 핸드드립·수제 케이크", "rating": "", "url": "https://place.hongsi.io/p/1d8e1bf1-727c-444f-9815-c9ade87c9605"}, {"pid": "chungnam", "cities": ["천안시"], "n": "핀스커피", "a": "충청남도 천안시 동남구 해솔1길 27-29", "d": "대형공간·식물·베이커리, 충남 카페 TOP20 1위 소개", "rating": "", "url": "https://ru.loyqu.com/korea/cheonan/place/5bd36b06-44ef-11f0-8844-0ad70370206b"}, {"pid": "chungnam", "cities": ["아산시"], "n": "안낙", "a": "충청남도 아산시 신정로 496-2", "d": "신정호·정원·분수, 호수뷰 대형카페", "rating": "", "url": "https://sdylsy.tistory.com/entry/2026-%EC%B6%A9%EB%82%A8-%EC%B9%B4%ED%8E%98-TOP-20%EF%BD%9C%EC%B2%9C%EC%95%88%C2%B7%EC%95%84%EC%82%B0%C2%B7%EA%B3%B5%EC%A3%BC%C2%B7%ED%83%9C%EC%95%88-%EB%8C%80%ED%98%95%EC%B9%B4%ED%8E%98%EB%B6%80%ED%84%B0-%EC%98%A4%EC%85%98%EB%B7%B0%EA%B9%8C%EC%A7%80"}, {"pid": "chungnam", "cities": ["태안군"], "n": "썬셋클리프", "a": "충청남도 태안군 소원면 만리포2길 235-22 지하1층", "d": "절벽 위 오션뷰, 망고빙수, 루프탑·테라스", "rating": "맛플 집계 4.5 / 리뷰 852", "url": "https://matple.com/area/%EC%B6%A9%EB%82%A8/%ED%83%9C%EC%95%88%EA%B5%B0/c/%EC%B9%B4%ED%8E%98"}, {"pid": "chungnam", "cities": ["태안군"], "n": "리온카페 안면도점", "a": "충청남도 태안군 안면읍 수해길 295-23 1층", "d": "태안 바다뷰 브런치 카페", "rating": "맛플 집계 4.7 / 리뷰 1,175", "url": "https://matple.com/area/%EC%B6%A9%EB%82%A8/%ED%83%9C%EC%95%88%EA%B5%B0/c/%EC%B9%B4%ED%8E%98"}, {"pid": "chungbuk", "cities": ["충주시"], "n": "탑뷰카페", "a": "충청북도 충주시 중앙탑면 중앙탑길 99", "d": "테라스·루프탑 뷰맛집", "rating": "네이버 4.81 / 방문자 리뷰 4,588", "url": "https://eatrank.co.kr/%EC%B6%A9%EC%A3%BC-%EB%B7%B0-%EB%A7%9B%EC%A7%91"}, {"pid": "chungbuk", "cities": ["충주시"], "n": "커피단월", "a": "충청북도 충주시 충원대로 55", "d": "베이커리, 경관·테라스, 주차 넓음", "rating": "다이닝코드 4.3 (26명)", "url": "https://www.diningcode.com/rank/%EC%B6%A9%EC%A3%BC-%EA%B2%BD%EC%B9%98%EA%B0%80%EC%A2%8B%EC%9D%80"}, {"pid": "chungbuk", "cities": ["제천시"], "n": "콘크리트월", "a": "충청북도 제천시 금성면 청풍호로 1566", "d": "충북 뷰맛집 상위, 차모임·주차", "rating": "다이닝코드 4.3 (21명)", "url": "https://www.ktravelmate.com/en/jecheon-city/restaurant/3471171"}, {"pid": "chungbuk", "cities": ["단양군"], "n": "도깨비 카페", "a": "충청북도 단양군 가곡면 두산길 254-6", "d": "단양 뷰맛집 카페", "rating": "다이닝코드 4.2 (10명)", "url": "https://th.loyqu.com/korea/danyang/place/5b01ac23-44ef-11f0-8844-0ad70370206b"}, {"pid": "chungbuk", "cities": ["청주시"], "n": "카페 여유지", "a": "충청북도 청주시 흥덕구 옥산면 오산5길 11-9", "d": "아늑한 카페, 주차 가능, 여유크림라떼", "rating": "", "url": ""}, {"pid": "daejeon", "cities": ["동구"], "n": "롤라 (Lolla)", "a": "대전광역시 동구 회남로275번길 123", "d": "대청호 뷰 대형 베이커리·브런치, 드라이브 코스", "rating": "다이닝코드 4.5 (27명)", "url": "https://www.diningcode.com/rank/%EB%8C%80%EC%A0%84-%EB%B7%B0%EC%B9%B4%ED%8E%98"}, {"pid": "daejeon", "cities": ["유성구"], "n": "스프링벅커피 앤 크로와상", "a": "대전광역시 유성구 테크노4로 98-8 101호", "d": "크로와상·베이커리 카페, 후기 평점 높음", "rating": "맛플 집계 5.0 / 리뷰 635", "url": "https://matple.com/area/%EB%8C%80%EC%A0%84/%EC%9C%A0%EC%84%B1%EA%B5%AC/c/%EC%B9%B4%ED%8E%98"}, {"pid": "sejong", "cities": ["세종특별자치시"], "n": "헤이믈", "a": "세종특별자치시 고운한옥1길 3", "d": "대형 한옥카페, 식물 가득한 공간, 디저트", "rating": "검증 후기 215건", "url": "https://dongnecoffeenote.com/c/30678"}, {"pid": "sejong", "cities": ["세종특별자치시"], "n": "빈스텔라", "a": "세종특별자치시 연동면 태산로 155 주1동 1,2,3층", "d": "금강뷰 대형 베이커리카페, 넓은 주차장", "rating": "", "url": "https://m.blog.naver.com/ddojiyoung/223785077428"}, {"pid": "jeonbuk", "cities": ["전주시"], "n": "카페 한올", "a": "전라북도 전주시 덕진구 창포길 49-10 (국제컨벤션센터 옥상)", "d": "덕진공원 전경 루프탑, 흑임자커피, 넓은 테라스", "rating": "다이닝코드 3.3 (9명)", "url": "https://mylifestyle12.com/100"}, {"pid": "jeonbuk", "cities": ["전주시"], "n": "추탄1438", "a": "전라북도 전주시 덕진구 추천로 48-10", "d": "리버뷰 대형카페, 넓은 단독 주차장", "rating": "다이닝코드 4.0 (12명)", "url": "https://m.blog.naver.com/yooni0114/223295613412"}, {"pid": "jeonbuk", "cities": ["전주시"], "n": "전주한옥마을 전망대카페", "a": "전라북도 전주시 완산구 어진길 15", "d": "한옥마을 기와지붕 전망 뷰맛집", "rating": "", "url": "https://m.blog.naver.com/sb7056/223370982232"}, {"pid": "jeonbuk", "cities": ["군산시"], "n": "카페신민회", "a": "전라북도 군산시 구영7길 55", "d": "호떡크로플·옛날팥빙수, 리뷰 많은 인기 카페", "rating": "네이버 4.82 / 방문자 리뷰 9,560", "url": "https://place.hongsi.io/p/d99e4e2b-124d-4ea8-8926-dd86931f61bd"}, {"pid": "jeonbuk", "cities": ["군산시"], "n": "카페 라파르", "a": "전라북도 군산시 옥도면 장자도2길 31", "d": "고군산군도 섬·바다 전망, 일몰 뷰, 테라스", "rating": "", "url": "https://koreamate.co.kr/place/2877189"}, {"pid": "jeonbuk", "cities": ["남원시"], "n": "빈타이 남원점", "a": "전라북도 남원시 광한서로 39", "d": "시나몬크로플·아이스크림라떼, 단체·주차 가능", "rating": "네이버 4.79 / 방문자 리뷰 925", "url": "https://eatrank.co.kr/%EB%82%A8%EC%9B%90-%EC%98%A4%EC%85%98%EB%B7%B0-%EC%B9%B4%ED%8E%98"}, {"pid": "jeonbuk", "cities": ["남원시"], "n": "한스 커피", "a": "전라북도 남원시 함파우길 65-15", "d": "미술관 옆 뷰 좋은 도자기 갤러리 카페", "rating": "맛플 집계 4.9 / 리뷰 188", "url": "https://matple.com/area/%EC%A0%84%EB%B6%81/%EB%82%A8%EC%9B%90%EC%8B%9C/c/%EC%B9%B4%ED%8E%98"}, {"pid": "jeonbuk", "cities": ["무주군"], "n": "물랑무주", "a": "전라북도 무주군 부남면 장삼재로 151-5 1층", "d": "유럽 시골마을 감성, 통창 산·하늘 뷰", "rating": "", "url": "https://contents.premium.naver.com/cafeflex/cafe/contents/250831124523030af"}, {"pid": "jeonbuk", "cities": ["무주군"], "n": "무심원", "a": "전라북도 무주군 설천면 무설로 1338-1", "d": "백운산 전망, 낮/밤 커튼 연출, 머루·천마 디저트", "rating": "", "url": "https://kr.trip.com/moments/detail/muju-gun-1595212-128885171/"}, {"pid": "jeonnam", "cities": ["여수시"], "n": "힐론카페", "a": "전라남도 여수시", "d": "여수 오션뷰 인기 카페, 블렌딩 커피", "rating": "네이버 4.83 / 방문자 리뷰 12,660", "url": "https://eatrank.co.kr/%EC%97%AC%EC%88%98-%EC%98%A4%EC%85%98%EB%B7%B0-%EC%B9%B4%ED%8E%98"}, {"pid": "jeonnam", "cities": ["여수시"], "n": "모이핀 오션점", "a": "전라남도 여수시 돌산도", "d": "해안절벽 4층 대형카페, 파노라마 남해 오션뷰", "rating": "", "url": "https://www.jmap.co.kr/city/yeosu"}, {"pid": "jeonnam", "cities": ["여수시"], "n": "카페 라피끄", "a": "전라남도 여수시 (예술랜드)", "d": "해안절벽 통창 오션뷰, 몽돌해변 산책로 연계", "rating": "", "url": "https://triple.guide/articles/05944e09-76f8-402f-a491-a5759bd637e7"}, {"pid": "jeonnam", "cities": ["목포시"], "n": "카페 델마르", "a": "전라남도 목포시", "d": "해양대학로 오션뷰, 아인슈페너·스콘", "rating": "네이버 4.4 / 방문자 리뷰 2,097", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EC%B9%B4%ED%8E%98-%EB%8D%B8%EB%A7%88%EB%A5%B4"}, {"pid": "jeonnam", "cities": ["목포시"], "n": "대반동201", "a": "전라남도 목포시", "d": "대반동 대형 카페, 테라스, 베이커리·브런치류", "rating": "", "url": "https://blog.naver.com/PostView.nhn?blogId=maallaang&logNo=224114415400&widgetTypeCall=true"}, {"pid": "jeonnam", "cities": ["담양군"], "n": "담양카페 베이트", "a": "전라남도 담양군 용면", "d": "추월산로 카페, 과일팬케익·딸기라떼, 테라스", "rating": "네이버 4.86 / 방문자 리뷰 484", "url": "https://daejeon.ferrorium.com/p/cafe/1013509492"}, {"pid": "jeonnam", "cities": ["보성군"], "n": "춘운서옥", "a": "전라남도 보성군 보성읍", "d": "전통 한옥카페, 테라스·경관 좋음", "rating": "다이닝코드 4.1 (15명)", "url": "https://www.diningcode.com/rank/%EB%B3%B4%EC%84%B1%EC%9D%8D-%EC%B9%B4%ED%8E%98"}, {"pid": "jeonnam", "cities": ["순천시"], "n": "카페 오곡", "a": "전라남도 순천시", "d": "아름다운 건축상 수상 전원카페, 넓은 잔디·갈대 뷰", "rating": "다이닝코드 4.1 (7명)", "url": "https://www.diningcode.com/rank/%EC%88%9C%EC%B2%9C%EC%8B%9C-%EB%B7%B0%EC%B9%B4%ED%8E%98"}, {"pid": "jeonnam", "cities": ["남구"], "n": "호양호림", "a": "광주광역시 남구 양림동", "d": "한옥 로스터리, 개성주악·인절미와플 등 K-디저트", "rating": "네이버 4.85 / 방문자 리뷰 2,514", "url": "https://daejeon.ferrorium.com/p/cafe/1243232822"}, {"pid": "jeonnam", "cities": ["동구"], "n": "라이드올스테이카페클럽 동명", "a": "광주광역시 동구 동명동", "d": "식물 가득한 감성 공간, 디저트·푸딩 커피 후기 많음", "rating": "검증 후기 232건", "url": "https://dongnecoffeenote.com/c/44851"}, {"pid": "jeonnam", "cities": ["동구"], "n": "피스풀하우스", "a": "광주광역시 동구 동명동", "d": "동명동 인기 카페, 크로플케이크·딸기토스트, 늦게까지 영업", "rating": "방문자 리뷰 9,534", "url": "https://daejeon.ferrorium.com/12210/cafe"}, {"pid": "gyeongbuk", "cities": ["경주시"], "n": "엘로우 (LLOW)", "a": "경상북도 경주시", "d": "보문호수뷰 대형 카페, 경북 뷰 카페 100선 선정, 노키즈존", "rating": "", "url": "https://m.blog.naver.com/pizza_cider/224426474965"}, {"pid": "gyeongbuk", "cities": ["포항시"], "n": "러블랑", "a": "경상북도 포항시 북구", "d": "화진해수욕장 앞 동해 오션뷰 대형 베이커리 카페, 7번 국도 드라이브 코스", "rating": "네이버 평점 4.56, 방문자 리뷰 12,090", "url": "https://daejeon.ferrorium.com/p/cafe/1402175401"}, {"pid": "gyeongbuk", "cities": ["포항시"], "n": "어레인지먼트", "a": "경상북도 포항시 북구", "d": "흥해 해안도로 바다 정면뷰 3층 대형 카페, 테라스·루프탑", "rating": "", "url": "https://m.blog.naver.com/lovertravel2/224218791039"}, {"pid": "gyeongbuk", "cities": ["경주시"], "n": "청수당 경주", "a": "경상북도 경주시", "d": "황리단길 정원 카페, 분위기 좋다는 후기 많음", "rating": "평점 4.2, 카카오맵 후기 313건", "url": "https://www.gajagoapp.kr/%EA%B2%BD%EC%A3%BC%ED%99%A9%EB%A6%AC%EB%8B%A8%EA%B8%B8-%EC%B9%B4%ED%8E%98"}, {"pid": "gyeongbuk", "cities": ["안동시"], "n": "카페 뒤뜰", "a": "경상북도 안동시", "d": "임하댐 드라이브 코스, 오토바이·자동차 드라이브 방문 많음, 넓은 정원, 돈가스 겸 카페", "rating": "다이닝코드 4.6 (평가 3명)", "url": "https://www.diningcode.com/profile.php?rid=sb9TAfgDwsvU"}, {"pid": "gyeongnam", "cities": ["거제시"], "n": "외도널서리", "a": "경상남도 거제시", "d": "구조라해수욕장 앞 온실 정원 오션뷰 카페, 몽돌쇼콜라 디저트", "rating": "네이버 리뷰 8,763", "url": "https://m.place.naver.com/restaurant/1866114864/home"}, {"pid": "gyeongnam", "cities": ["남해군"], "n": "남해의숲", "a": "경상남도 남해군", "d": "독일마을 인근 포레스트뷰·현무암 인테리어, 카이막·유자 메뉴", "rating": "네이버 평점 4.86, 방문자 리뷰 11,961", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EB%82%A8%ED%95%B4%EC%9D%98%EC%88%B2"}, {"pid": "gyeongnam", "cities": ["통영시"], "n": "카페 녘", "a": "경상남도 통영시", "d": "옛 통영타워 7층 회전 전망대 파노라마 오션뷰, 거제대교 조망", "rating": "", "url": "https://m.blog.naver.com/not_an_easy/223959683638"}, {"pid": "gyeongnam", "cities": ["통영시"], "n": "바다담", "a": "경상남도 통영시", "d": "거제대교 인근 크루즈 모티브 대형 베이커리 오션뷰 카페, 넓은 주차장", "rating": "", "url": "https://blog.naver.com/PostView.nhn?blogId=syhong29&logNo=224213611933&widgetTypeCall=true"}, {"pid": "gyeongnam", "cities": ["거제시"], "n": "온더선셋", "a": "경상남도 거제시", "d": "바다 접한 루프탑, 일몰 뷰로 알려진 카페", "rating": "", "url": "https://m.blog.naver.com/jyh1751/222121555218"}, {"pid": "busan", "cities": ["영도구"], "n": "카페 385", "a": "부산광역시 영도구", "d": "태종로 해변 뷰 루프탑·테라스 카페, 뷰·디저트 후기 많음", "rating": "방문자 리뷰 6,726, 블로그 리뷰 2,632", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EC%B9%B4%ED%8E%98-385"}, {"pid": "busan", "cities": ["영도구"], "n": "여울 책장", "a": "부산광역시 영도구", "d": "흰여울문화마을 바다 전경 북카페", "rating": "네이버 평점 4.5, 네이버 리뷰 2,753", "url": "https://busan-where.com/food_detail?id=306"}, {"pid": "busan", "cities": ["기장군"], "n": "헤이든", "a": "부산광역시 기장군", "d": "일광 바다 파노라마뷰 대형 베이커리 카페, 대형 주차장", "rating": "네이버 평점 4.4, 리뷰 6,661", "url": "https://busan-where.com/food_list?cat=cafe&district=gijanggun"}, {"pid": "busan", "cities": ["영도구"], "n": "피아크 카페&베이커리", "a": "부산광역시 영도구", "d": "오륙도·부산항대교 조망 초대형 오션뷰 베이커리 카페", "rating": "방문자 리뷰 15,985, 블로그 리뷰 3,104", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%ED%94%BC%EC%95%84%ED%81%AC-%EC%B9%B4%ED%8E%98-%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC"}, {"pid": "busan", "cities": ["수영구"], "n": "쿠타팜 테라스 광안리점", "a": "부산광역시 수영구", "d": "광안리 해변 테라스 브런치 카페, 뷰 후기 많음", "rating": "네이버 평점 4.96, 방문자 리뷰 4,937", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EC%BF%A0%ED%83%80%ED%8C%9C-%ED%85%8C%EB%9D%BC%EC%8A%A4-%EA%B4%91%EC%95%88%EB%A6%AC%EC%A0%90"}, {"pid": "daegu", "cities": ["수성구"], "n": "브리튼헨지 수성못본점", "a": "대구광역시 수성구", "d": "수성못길 브런치 카페, 시그니처 크림라떼", "rating": "네이버 평점 4.89, 방문자 리뷰 5,523", "url": "https://daejeon.ferrorium.com/p/cafe/1400220376"}, {"pid": "daegu", "cities": ["남구"], "n": "아눅 앞산", "a": "대구광역시 남구", "d": "앞산·83타워뷰, 벚꽃 시즌 테라스 인기, 베이커리·브런치", "rating": "뽈레 4.5, 리뷰 16개", "url": "https://polle.com/place/1VMCaz/%EC%95%84%EB%88%85%20%EC%95%9E%EC%82%B0"}, {"pid": "daegu", "cities": ["수성구"], "n": "우즈베이커리카페수성호수점", "a": "대구광역시 수성구", "d": "수성못 베이커리·브런치 카페", "rating": "방문자 리뷰 4,232, 블로그 리뷰 927", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EC%9A%B0%EC%A6%88%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC%EC%B9%B4%ED%8E%98%EC%88%98%EC%84%B1%ED%98%B8%EC%88%98%EC%A0%90"}, {"pid": "daegu", "cities": ["수성구"], "n": "핸즈커피 수성못점", "a": "대구광역시 수성구", "d": "수성못 인근 커피전문점, 늦게까지 영업하는 것으로 소개됨", "rating": "방문자 리뷰 3,221, 블로그 리뷰 360", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%ED%95%B8%EC%A6%88%EC%BB%A4%ED%94%BC-%EC%88%98%EC%84%B1%EB%AA%BB%EC%A0%90"}, {"pid": "ulsan", "cities": ["울주군"], "n": "그릿비 서생점", "a": "울산광역시 울주군", "d": "간절곶 인근 시네마 오션뷰 대형 베이커리 카페, 삼각형 건축", "rating": "네이버 평점 4.53, 리뷰 5,808", "url": "https://www.cafezoa.com/cafe/greetvi-seosaeng"}, {"pid": "ulsan", "cities": ["북구"], "n": "라 메르 판지", "a": "울산광역시 북구", "d": "정자항 인근 오션뷰 대형 베이커리 카페, 드라이브 코스", "rating": "방문자 리뷰 5,603, 블로그 리뷰 1,928", "url": "https://m.blog.naver.com/PostView.naver?blogId=rnwnfud&logNo=224269215064"}, {"pid": "ulsan", "cities": ["중구"], "n": "BCD COFFEE", "a": "울산광역시 중구", "d": "태화강·태화루 전망 테라스 카페", "rating": "다이닝코드 4.4 (평가 16명)", "url": "https://www.diningcode.com/profile.php?rid=7WltWZoGLVKC"}, {"pid": "ulsan", "cities": ["울주군"], "n": "헤이메르", "a": "울산광역시 울주군", "d": "간절곶 바다뷰 원형 건물 카페, 야외 테라스·루프탑", "rating": "다이닝코드 4.0 (평가 15명)", "url": "https://www.diningcode.com/profile.php?rid=N6H06NbIlEfp"}, {"pid": "jeju", "cities": ["제주시"], "n": "델문도", "a": "제주특별자치도 제주시", "d": "함덕해변 오션뷰 테라스 대형 카페", "rating": "네이버 평점 4.36, 방문자 리뷰 22,455", "url": "https://daejeon.ferrorium.com/p/cafe/36859834"}, {"pid": "jeju", "cities": ["서귀포시"], "n": "원앤온리", "a": "제주특별자치도 서귀포시", "d": "안덕면 산방산과 바다를 함께 보는 대형 오션뷰 카페, 산방산 케이크", "rating": "평점 4.4, 리뷰 약 1.8만 (맛플 표기)", "url": "https://matple.com/area/%EC%A0%9C%EC%A3%BC/%EC%84%9C%EA%B7%80%ED%8F%AC%EC%8B%9C/c/%EC%B9%B4%ED%8E%98"}, {"pid": "jeju", "cities": ["제주시"], "n": "봄날", "a": "제주특별자치도 제주시", "d": "애월 한담해안산책로 바다 바로 옆 카페", "rating": "", "url": "https://bej133.com/entry/%EC%A0%9C%EC%A3%BC%EB%8F%84-%EC%97%AC%ED%96%89-%EB%B7%B0-%EB%A7%9B%EC%A7%91-%EB%8C%80%EB%B0%A9%EC%B6%9C-%ED%8F%89%EC%A0%90-%EC%A2%8B%EA%B3%A0-%EB%A6%AC%EB%B7%B0-%EB%A7%8E%EC%9D%80-%EC%B9%B4%ED%8E%98-TOP-10-%EC%B4%9D%EC%A0%95%EB%A6%AC"}, {"pid": "jeju", "cities": ["제주시"], "n": "하이엔드제주", "a": "제주특별자치도 제주시", "d": "애월 한담해변 오션뷰 대형 카페, 베이커리·젤라또", "rating": "리뷰 8,987 (오늘제주 표기)", "url": "https://onuljeju.com/place/cmp00hk6k0bc0f2kfoc443pi8"}, {"pid": "jeju", "cities": ["서귀포시"], "n": "오른", "a": "제주특별자치도 서귀포시", "d": "성산읍 성산일출봉 인근 오션뷰 베이커리 카페, 오른라떼", "rating": "평점 4.9, 리뷰 10,372 (오늘제주 표기)", "url": "https://onuljeju.com/place/cmp00ivtp0pj4f2kfqi1bzanq"}, {"pid": "incheon", "cities": ["제물포구"], "n": "월만장 로드블랙", "a": "인천광역시 제물포구 월미로 255-1", "d": "월미로 255-1, 월미도 라이더 카페, 밤늦게까지 영업하는 밤바리 거점", "rating": "", "url": "https://map.naver.com/p/entry/place/1158074926"}, {"pid": "gyeonggi", "cities": ["용인시"], "n": "청토", "a": "경기도 용인시 처인구 모현읍 곡현로 399 1층", "d": "처인구 모현읍 곡현로 399, 심야 드라이브·라이더 카페, 13:00~새벽 04:00", "rating": "", "url": ""}, {"pid": "incheon", "cities": ["연수구"], "n": "송도토스트국수", "a": "인천광역시 연수구 청량로 163 1층", "d": "청량로 163 1층, 24시간 토스트", "rating": "", "url": ""}, {"pid": "incheon", "cities": ["남동구"], "n": "하이드아웃", "a": "인천광역시 남동구 비류대로 811 제2동 1층", "d": "도림동 비류대로 811 제2동 1층, 24시간 무인 라이더 카페, 주차 가능", "rating": "", "url": ""}, {"pid": "gyeonggi", "cities": ["수원시"], "n": "오늘", "a": "경기도 수원시 팔달구 정조로906번길 18-2 지하1층", "d": "정조로906번길 18-2 지하1층, 뱅쇼 맛집, 12:00–24:00, 수요일 정기휴무", "rating": "", "url": "https://naver.me/IDFUXavz"}];
+var CAFES = [{"pid": "seoul", "cities": ["종로구"], "n": "테르트르", "a": "서울특별시 종로구 낙산5길 46", "d": "낙산5길, 서울 전경·노을·야경 루프탑 뷰 카페", "rating": "다이닝코드 4.3 (리뷰 24건)", "url": "https://www.diningcode.com/profile.php?rid=vzFceB8xK89n"}, {"pid": "seoul", "cities": ["종로구"], "n": "널담은공간 경복궁점", "a": "서울특별시 종로구 삼청로 24", "d": "삼청로, 루프탑에서 경복궁·노을 뷰", "rating": "", "url": "https://kr.trip.com/moments/detail/seoul-234-16279716/"}, {"pid": "seoul", "cities": ["중구"], "n": "정동전망대 카페 다락", "a": "서울특별시 중구 덕수궁길 15 서울시청 서소문청사 1동 13층", "d": "서울시청 서소문별관 13층, 덕수궁·정동 전망, 가성비 메뉴", "rating": "뽈레 3.7 (리뷰 41개)", "url": "https://polle.com/place/3Ashy4/%EC%A0%95%EB%8F%99%EC%A0%84%EB%A7%9D%EB%8C%94%20%EC%B9%B4%ED%8E%98%20%EB%8B%A4%EB%9D%BD"}, {"pid": "seoul", "cities": ["마포구"], "n": "카페 공명 홍대점", "a": "서울특별시 마포구 와우산로17길 11-8", "d": "상수역 인근, 통메론산도 등 디저트, 테라스·루프탑", "rating": "네이버 4.92 (방문자 리뷰 8,283건, 2026-12-21 조회 인용)", "url": "https://eatrank.co.kr/%ED%99%8D%EB%8C%80-%EC%B9%B4%ED%8E%98"}, {"pid": "seoul", "cities": ["마포구"], "n": "카페 공명 연남점", "a": "서울특별시 마포구 연희로 11 1층", "d": "홍대입구역 인근, 통메론케이크·크루아상 인기", "rating": "네이버 4.7 (방문자 리뷰 12,041건, 2026-12-21 조회 인용)", "url": "https://eatrank.co.kr/%ED%99%8D%EB%8C%80-%EC%B9%B4%ED%8E%98"}, {"pid": "seoul", "cities": ["종로구"], "n": "어니언 안국", "a": "서울특별시 종로구 계동길 5", "d": "계동길 한옥 베이커리 카페, 브런치·빵 인기", "rating": "4.2 (평가 4,664건)", "url": "https://exa.ai/library/places?ids=9fbj0ysz3k8%2Cmzs8grmb2rz%2Cbyvnzgfdpyt%2Cl57xlx7z2yn%2Cr9681q1hblh%2C55mmxtxx9z9%2Cpz907xqvhlb%2Cn4k88xghcfy%2Ctsyw76ntq34%2Cfwbdk5c3bjn&lang=ko"}, {"pid": "seoul", "cities": ["용산구"], "n": "테디뵈르하우스 용산점", "a": "서울특별시 용산구 한강대로40가길 42 1층", "d": "베이커리·디저트 후기 다수, 반려견 동반 가능으로 소개", "rating": "네이버 4.84 (리뷰 15,984건)", "url": "https://hamgae.com/places/seoul/cafes/"}, {"pid": "seoul", "cities": ["중구"], "n": "피롤츠커피하우스 회현점", "a": "서울특별시 중구 퇴계로10길 6 지상 2층", "d": "회현역 인근, 비엔나 커피·카라멜푸딩", "rating": "네이버 4.87 (방문자 리뷰 5,202건, 2026-12-21 조회 인용)", "url": "https://eatrank.co.kr/%EB%82%A8%EB%8C%80%EB%AC%B8-%EC%B9%B4%ED%8E%98"}, {"pid": "seoul", "cities": ["종로구"], "n": "산1-1", "a": "서울특별시 종로구 낙산성곽서1길 25", "d": "대학로·낙산, 남산타워와 서울 전경, 바위를 살린 인테리어", "rating": "데이트팝 4.9 (393)", "url": "https://datepop.co.kr/spots/14274/ko"}, {"pid": "seoul", "cities": ["송파구"], "n": "오픈플레이트 (OPEN PLATE)", "a": "서울특별시 송파구 백제고분로43길 10, 1층 (송파동)", "d": "송파동 백제고분로43길 카페", "rating": "", "url": ""}, {"pid": "incheon", "cities": ["영종구"], "n": "미음", "a": "인천광역시 영종구 마시란로 119", "d": "영종도 마시안해변 앞 대형 오션뷰 베이커리, ㅁ자형 중정·루프탑·일몰", "rating": "네이버 4.42 (리뷰 4,632건, 2026-09 기준 인용)", "url": "https://www.cafezoa.com/cafe/mieum-yeongjongdo"}, {"pid": "incheon", "cities": ["영종구"], "n": "C27다운타운", "a": "인천광역시 영종구 마시란로 63", "d": "마시안해변, 치즈케이크 27종, 층별 도시 콘셉트·테라스 바다뷰", "rating": "", "url": "https://itour.incheon.go.kr/thmtour/thmtour/detail.do?cotId=ITA21120115360428198"}, {"pid": "incheon", "cities": ["영종구"], "n": "마시안제빵소", "a": "인천광역시 영종구 마시란로 155", "d": "마시안해변 대형 베이커리, 연탄식빵 시그니처, 루프탑 일몰", "rating": "방문자 리뷰 10,698건 (2026-10-26 조회 인용)", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EB%A7%88%EC%8B%9C%EC%95%88%EC%A0%9C%EB%B9%B5%EC%86%8C"}, {"pid": "incheon", "cities": ["영종구"], "n": "바다앞테라스", "a": "인천광역시 영종구 은하수로 10 더테라스프라자 5층", "d": "영종도 구읍뱃터, 넓은 루프탑·수평선 일몰, 베이커리", "rating": "", "url": "https://www.tourtoctoc.com/news/articleView.html?idxno=9944"}, {"pid": "incheon", "cities": ["영종구"], "n": "엠클리프", "a": "인천광역시 영종구 마시란로 51-30", "d": "영종도 마시안해변 끝 절벽 위 통유리 오션뷰·노을", "rating": "", "url": "https://koreamate.co.kr/place/2808044"}, {"pid": "incheon", "cities": ["영종구"], "n": "차덕분", "a": "인천광역시 영종구 은하수로 12 뱃터프라자 8층 802호", "d": "영종도 구읍뱃터 뱃터프라자 8층, 바다 배경 다도·평상 창가석", "rating": "", "url": "https://www.diningcode.com/profile.php?rid=ybcxVyKrwmSe"}, {"pid": "gyeonggi", "cities": ["김포시"], "n": "477롱블랙", "a": "경기도 김포시 고촌읍 금포로 485-22 2층", "d": "고촌읍 금포로 485-22 2층 (금포로 477에서 이전), 한강 제방도로 라이더 카페, 바이크 전용 주차·베이커리", "rating": "", "url": "https://www.kmnews.net/RIDERCAFE/?bmode=view&idx=13920175"}, {"pid": "gyeonggi", "cities": ["성남시"], "n": "뱅어스(BANGERS)", "a": "경기도 성남시 수정구 대왕판교로 966 102호", "d": "대왕판교로, 클래식 바이크·자동차 감성 라이더 카페, 19:00~01:00", "rating": "", "url": "https://www.kmnews.net/RIDERCAFE/?bmode=view&idx=11037267"}, {"pid": "gyeonggi", "cities": ["남양주시"], "n": "밝은광장 바이크 카페", "a": "경기도 남양주시 조안면 운길산로 21", "d": "조안면 운길산로, 라이더·사이클리스트 휴식처로 소개, 주말 혼잡", "rating": "4.2 (리뷰 274건)", "url": "https://exa.ai/library/place/fs73nvk67lv"}, {"pid": "gyeonggi", "cities": ["남양주시"], "n": "아유스페이스", "a": "경기도 남양주시 화도읍 북한강로1462번길 71", "d": "화도읍 북한강 뷰, 3,500평 부지 대형 베이커리·정원·갤러리", "rating": "", "url": "https://ggtour.or.kr/recommend-travel/course/bc5ef9f6-fd31-4a0a-b356-4c203dc69589"}, {"pid": "gyeonggi", "cities": ["남양주시"], "n": "봉주르 팔당", "a": "경기도 남양주시 조안면 다산로 478-56", "d": "조안면 팔당호 앞, 잔디 정원·루프탑 600석 이상, 반려견 동반", "rating": "", "url": "https://bonjour-paldang.com/"}, {"pid": "gyeonggi", "cities": ["고양시"], "n": "포레스트아웃팅스", "a": "경기도 고양시 일산동구 고양대로 1124", "d": "일산동구 고양대로, 유리온실 같은 실내 숲 대형 카페", "rating": "", "url": "https://www.informaticsview.com/news/articleView.html?idxno=1766"}, {"pid": "gyeonggi", "cities": ["파주시"], "n": "레드파이프", "a": "경기도 파주시 지목로 17-7", "d": "지목로, 강 뷰 대형 베이커리·브런치", "rating": "4.3 (평가 980건)", "url": "https://koreamate.co.kr/place/2798801"}, {"pid": "gyeonggi", "cities": ["파주시"], "n": "더티트렁크", "a": "경기도 파주시 지목로 114 1층, 2층", "d": "문발동 지목로 대형 카페, 리뷰 수 많은 파주 대표 카페 중 하나", "rating": "3.9 (평가 5,416건)", "url": "https://place.hongsi.io/p/b3625276-0133-43c5-ba54-3e59ef91c92b"}, {"pid": "gyeonggi", "cities": ["가평군"], "n": "리버레인", "a": "경기도 가평군 청평면 북한강로 2141-3", "d": "청평면 북한강로, 민트색 건물·통유리 북한강뷰 대형 카페", "rating": "", "url": "https://daynote.blog/%ea%b2%bd%ea%b8%b0%eb%8f%84-%ea%b0%80%ed%8f%89-%eb%8c%80%ed%98%95-%ec%b9%b4%ed%8e%98-top-5-%eb%a6%ac%eb%b2%84%eb%a0%88%ec%9d%b8%c2%b7%eb%a9%94%ec%bd%a9%ec%bd%b4%ed%8e%98%c2%b7%ec%9e%90%ec%9e%a0157/"}, {"pid": "gyeonggi", "cities": ["양평군"], "n": "카페리노", "a": "경기도 양평군 양서면 양수로152번길 32-1", "d": "두물머리 인근, 직접 로스팅·베이커리, 북한강·양수대교 뷰", "rating": "", "url": "https://triple.guide/articles/9d997372-8926-4480-aeb9-2242c4c2453e"}, {"pid": "gangwon", "cities": ["고성군"], "n": "태시트", "a": "강원특별자치도 고성군 토성면 청간정길 25-2", "d": "토성면 청간해변, 조용한 오션뷰, 솔티 카라멜 휘낭시에·태시트 라떼", "rating": "", "url": "https://koreamate.co.kr/place/2839784"}, {"pid": "gangwon", "cities": ["속초시"], "n": "셜터(SHLTR)", "a": "강원특별자치도 속초시 청호해안길 97", "d": "청호해안길 올블랙 대형 오션뷰, 울산바위 디저트·시그니처 블랙/화이트", "rating": "네이버 4.87 (방문자 리뷰 12,299건, 2026-10-13 조회 인용)", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EC%85%9C%ED%84%B0"}, {"pid": "gangwon", "cities": ["고성군"], "n": "바다정원", "a": "강원특별자치도 고성군 토성면 버리깨길 23", "d": "토성면 속초카페거리, 소나무숲·정원 대형 베이커리 오션뷰, 넓은 주차", "rating": "방문자 리뷰 21,373건 인용 (2026-11-20 반영)", "url": "https://matple.com/place-detail?id=2nKxvdkx"}, {"pid": "gangwon", "cities": ["강릉시"], "n": "테라로사 커피공장 강릉본점", "a": "강원특별자치도 강릉시 구정면 현천길 7", "d": "구정면 현천길, 커피공장·박물관·레스토랑 복합공간, 핸드드립·베이커리", "rating": "다이닝코드 4.2 (리뷰 156건)", "url": "https://www.diningcode.com/profile.php?rid=wDkXSfj2qk2T"}, {"pid": "gangwon", "cities": ["강릉시"], "n": "카페 툇마루", "a": "강원특별자치도 강릉시 난설헌로 232", "d": "난설헌로, 흑임자 크림 툇마루 커피, 주말 웨이팅으로 유명", "rating": "3.9 (2,088명)", "url": "https://koreamate.co.kr/place/2844107"}, {"pid": "gangwon", "cities": ["강릉시"], "n": "카페 곳;", "a": "강원특별자치도 강릉시 사천면 진리해변길 143", "d": "사천면, 건물 전체 통유리 바다뷰, 옥상 천국의 계단 포토존", "rating": "", "url": "https://en.loyqu.com/korea/gangneung/place/5aeec2ca-44ef-11f0-8844-0ad70370206b"}, {"pid": "gangwon", "cities": ["속초시"], "n": "어나더블루", "a": "강원특별자치도 속초시 장사항해안길 61", "d": "장사항 바다 통유리·루프탑, 직접 로스팅 핸드드립·수제 케이크", "rating": "", "url": "https://place.hongsi.io/p/1d8e1bf1-727c-444f-9815-c9ade87c9605"}, {"pid": "chungnam", "cities": ["천안시"], "n": "핀스커피", "a": "충청남도 천안시 동남구 해솔1길 27-29", "d": "대형공간·식물·베이커리, 충남 카페 TOP20 1위 소개", "rating": "", "url": "https://ru.loyqu.com/korea/cheonan/place/5bd36b06-44ef-11f0-8844-0ad70370206b"}, {"pid": "chungnam", "cities": ["아산시"], "n": "안낙", "a": "충청남도 아산시 신정로 496-2", "d": "신정호·정원·분수, 호수뷰 대형카페", "rating": "", "url": "https://sdylsy.tistory.com/entry/2026-%EC%B6%A9%EB%82%A8-%EC%B9%B4%ED%8E%98-TOP-20%EF%BD%9C%EC%B2%9C%EC%95%88%C2%B7%EC%95%84%EC%82%B0%C2%B7%EA%B3%B5%EC%A3%BC%C2%B7%ED%83%9C%EC%95%88-%EB%8C%80%ED%98%95%EC%B9%B4%ED%8E%98%EB%B6%80%ED%84%B0-%EC%98%A4%EC%85%98%EB%B7%B0%EA%B9%8C%EC%A7%80"}, {"pid": "chungnam", "cities": ["태안군"], "n": "썬셋클리프", "a": "충청남도 태안군 소원면 만리포2길 235-22 지하1층", "d": "절벽 위 오션뷰, 망고빙수, 루프탑·테라스", "rating": "맛플 집계 4.5 / 리뷰 852", "url": "https://matple.com/area/%EC%B6%A9%EB%82%A8/%ED%83%9C%EC%95%88%EA%B5%B0/c/%EC%B9%B4%ED%8E%98"}, {"pid": "chungnam", "cities": ["태안군"], "n": "리온카페 안면도점", "a": "충청남도 태안군 안면읍 수해길 295-23 1층", "d": "태안 바다뷰 브런치 카페", "rating": "맛플 집계 4.7 / 리뷰 1,175", "url": "https://matple.com/area/%EC%B6%A9%EB%82%A8/%ED%83%9C%EC%95%88%EA%B5%B0/c/%EC%B9%B4%ED%8E%98"}, {"pid": "chungbuk", "cities": ["충주시"], "n": "탑뷰카페", "a": "충청북도 충주시 중앙탑면 중앙탑길 99", "d": "테라스·루프탑 뷰맛집", "rating": "네이버 4.81 / 방문자 리뷰 4,588", "url": "https://eatrank.co.kr/%EC%B6%A9%EC%A3%BC-%EB%B7%B0-%EB%A7%9B%EC%A7%91"}, {"pid": "chungbuk", "cities": ["충주시"], "n": "커피단월", "a": "충청북도 충주시 충원대로 55", "d": "베이커리, 경관·테라스, 주차 넓음", "rating": "다이닝코드 4.3 (26명)", "url": "https://www.diningcode.com/rank/%EC%B6%A9%EC%A3%BC-%EA%B2%BD%EC%B9%98%EA%B0%80%EC%A2%8B%EC%9D%80"}, {"pid": "chungbuk", "cities": ["제천시"], "n": "콘크리트월", "a": "충청북도 제천시 금성면 청풍호로 1566", "d": "충북 뷰맛집 상위, 차모임·주차", "rating": "다이닝코드 4.3 (21명)", "url": "https://www.ktravelmate.com/en/jecheon-city/restaurant/3471171"}, {"pid": "chungbuk", "cities": ["단양군"], "n": "도깨비 카페", "a": "충청북도 단양군 가곡면 두산길 254-6", "d": "단양 뷰맛집 카페", "rating": "다이닝코드 4.2 (10명)", "url": "https://th.loyqu.com/korea/danyang/place/5b01ac23-44ef-11f0-8844-0ad70370206b"}, {"pid": "chungbuk", "cities": ["청주시"], "n": "카페 여유지", "a": "충청북도 청주시 흥덕구 옥산면 오산5길 11-9", "d": "아늑한 카페, 주차 가능, 여유크림라떼", "rating": "", "url": ""}, {"pid": "daejeon", "cities": ["동구"], "n": "롤라 (Lolla)", "a": "대전광역시 동구 회남로275번길 123", "d": "대청호 뷰 대형 베이커리·브런치, 드라이브 코스", "rating": "다이닝코드 4.5 (27명)", "url": "https://www.diningcode.com/rank/%EB%8C%80%EC%A0%84-%EB%B7%B0%EC%B9%B4%ED%8E%98"}, {"pid": "daejeon", "cities": ["유성구"], "n": "스프링벅커피 앤 크로와상", "a": "대전광역시 유성구 테크노4로 98-8 101호", "d": "크로와상·베이커리 카페, 후기 평점 높음", "rating": "맛플 집계 5.0 / 리뷰 635", "url": "https://matple.com/area/%EB%8C%80%EC%A0%84/%EC%9C%A0%EC%84%B1%EA%B5%AC/c/%EC%B9%B4%ED%8E%98"}, {"pid": "sejong", "cities": ["세종특별자치시"], "n": "헤이믈", "a": "세종특별자치시 고운한옥1길 3", "d": "대형 한옥카페, 식물 가득한 공간, 디저트", "rating": "검증 후기 215건", "url": "https://dongnecoffeenote.com/c/30678"}, {"pid": "sejong", "cities": ["세종특별자치시"], "n": "빈스텔라", "a": "세종특별자치시 연동면 태산로 155 주1동 1,2,3층", "d": "금강뷰 대형 베이커리카페, 넓은 주차장", "rating": "", "url": "https://m.blog.naver.com/ddojiyoung/223785077428"}, {"pid": "jeonbuk", "cities": ["전주시"], "n": "카페 한올", "a": "전라북도 전주시 덕진구 창포길 49-10 (국제컨벤션센터 옥상)", "d": "덕진공원 전경 루프탑, 흑임자커피, 넓은 테라스", "rating": "다이닝코드 3.3 (9명)", "url": "https://mylifestyle12.com/100"}, {"pid": "jeonbuk", "cities": ["전주시"], "n": "추탄1438", "a": "전라북도 전주시 덕진구 추천로 48-10", "d": "리버뷰 대형카페, 넓은 단독 주차장", "rating": "다이닝코드 4.0 (12명)", "url": "https://m.blog.naver.com/yooni0114/223295613412"}, {"pid": "jeonbuk", "cities": ["전주시"], "n": "전주한옥마을 전망대카페", "a": "전라북도 전주시 완산구 어진길 15", "d": "한옥마을 기와지붕 전망 뷰맛집", "rating": "", "url": "https://m.blog.naver.com/sb7056/223370982232"}, {"pid": "jeonbuk", "cities": ["군산시"], "n": "카페신민회", "a": "전라북도 군산시 구영7길 55", "d": "호떡크로플·옛날팥빙수, 리뷰 많은 인기 카페", "rating": "네이버 4.82 / 방문자 리뷰 9,560", "url": "https://place.hongsi.io/p/d99e4e2b-124d-4ea8-8926-dd86931f61bd"}, {"pid": "jeonbuk", "cities": ["군산시"], "n": "카페 라파르", "a": "전라북도 군산시 옥도면 장자도2길 31", "d": "고군산군도 섬·바다 전망, 일몰 뷰, 테라스", "rating": "", "url": "https://koreamate.co.kr/place/2877189"}, {"pid": "jeonbuk", "cities": ["남원시"], "n": "빈타이 남원점", "a": "전라북도 남원시 광한서로 39", "d": "시나몬크로플·아이스크림라떼, 단체·주차 가능", "rating": "네이버 4.79 / 방문자 리뷰 925", "url": "https://eatrank.co.kr/%EB%82%A8%EC%9B%90-%EC%98%A4%EC%85%98%EB%B7%B0-%EC%B9%B4%ED%8E%98"}, {"pid": "jeonbuk", "cities": ["남원시"], "n": "한스 커피", "a": "전라북도 남원시 함파우길 65-15", "d": "미술관 옆 뷰 좋은 도자기 갤러리 카페", "rating": "맛플 집계 4.9 / 리뷰 188", "url": "https://matple.com/area/%EC%A0%84%EB%B6%81/%EB%82%A8%EC%9B%90%EC%8B%9C/c/%EC%B9%B4%ED%8E%98"}, {"pid": "jeonbuk", "cities": ["무주군"], "n": "물랑무주", "a": "전라북도 무주군 부남면 장삼재로 151-5 1층", "d": "유럽 시골마을 감성, 통창 산·하늘 뷰", "rating": "", "url": "https://contents.premium.naver.com/cafeflex/cafe/contents/250831124523030af"}, {"pid": "jeonbuk", "cities": ["무주군"], "n": "무심원", "a": "전라북도 무주군 설천면 무설로 1338-1", "d": "백운산 전망, 낮/밤 커튼 연출, 머루·천마 디저트", "rating": "", "url": "https://kr.trip.com/moments/detail/muju-gun-1595212-128885171/"}, {"pid": "jeonnam", "cities": ["여수시"], "n": "힐론카페", "a": "전라남도 여수시 안산1길 62 1-3층", "d": "여수 오션뷰 인기 카페, 블렌딩 커피", "rating": "네이버 4.83 / 방문자 리뷰 12,660", "url": "https://place.hongsi.io/p/36e6db79-7e4b-4162-95ee-e47fef0e13de"}, {"pid": "jeonnam", "cities": ["여수시"], "n": "모이핀 오션점", "a": "전라남도 여수시 돌산읍 무술목길 50", "d": "해안절벽 4층 대형카페, 파노라마 남해 오션뷰", "rating": "", "url": "https://www.jmap.co.kr/city/yeosu"}, {"pid": "jeonnam", "cities": ["여수시"], "n": "카페 라피끄", "a": "전라남도 여수시 돌산읍 무술목길 142-1", "d": "해안절벽 통창 오션뷰, 몽돌해변 산책로 연계", "rating": "", "url": "https://place.hongsi.io/p/1046a433-0867-4abe-b188-a766f36a4b7a"}, {"pid": "jeonnam", "cities": ["목포시"], "n": "카페 델마르", "a": "전라남도 목포시 해양대학로 77 3층", "d": "해양대학로 오션뷰, 아인슈페너·스콘", "rating": "네이버 4.4 / 방문자 리뷰 2,097", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EC%B9%B4%ED%8E%98-%EB%8D%B8%EB%A7%88%EB%A5%B4"}, {"pid": "jeonnam", "cities": ["목포시"], "n": "대반동201", "a": "전라남도 목포시 해양대학로 59 유달유원지 2층", "d": "대반동 대형 카페, 테라스, 베이커리·브런치류", "rating": "", "url": "https://place.hongsi.io/p/38db81ae-d3aa-4202-914f-fb87fff9e8a8"}, {"pid": "jeonnam", "cities": ["담양군"], "n": "담양카페 베이트", "a": "전라남도 담양군 용면 추월산로 883-11 1~3층", "d": "추월산로 카페, 과일팬케익·딸기라떼, 테라스", "rating": "네이버 4.86 / 방문자 리뷰 484", "url": "https://map.naver.com/p/entry/place/1013509492"}, {"pid": "jeonnam", "cities": ["보성군"], "n": "춘운서옥", "a": "전라남도 보성군 보성읍 송재로 211-9", "d": "전통 한옥카페, 테라스·경관 좋음", "rating": "다이닝코드 4.1 (15명)", "url": "https://koreamate.co.kr/place/4133043"}, {"pid": "jeonnam", "cities": ["순천시"], "n": "카페 오곡", "a": "전라남도 순천시 상사면 오실길 117-5", "d": "아름다운 건축상 수상 전원카페, 넓은 잔디·갈대 뷰", "rating": "다이닝코드 4.1 (7명)", "url": "https://www.diningcode.com/rank/%EC%88%9C%EC%B2%9C%EC%8B%9C-%EB%B7%B0%EC%B9%B4%ED%8E%98"}, {"pid": "jeonnam", "cities": ["남구"], "n": "호양호림", "a": "광주광역시 남구 우월순길 4 1층", "d": "한옥 로스터리, 개성주악·인절미와플 등 K-디저트", "rating": "네이버 4.85 / 방문자 리뷰 2,514", "url": "https://daejeon.ferrorium.com/p/cafe/1243232822"}, {"pid": "jeonnam", "cities": ["동구"], "n": "라이드올스테이카페클럽 동명", "a": "광주광역시 동구 중앙로252번길 15 1층", "d": "식물 가득한 감성 공간, 디저트·푸딩 커피 후기 많음", "rating": "검증 후기 232건", "url": "https://dongnecoffeenote.com/c/44851"}, {"pid": "jeonnam", "cities": ["동구"], "n": "피스풀하우스", "a": "광주광역시 동구 동명로14번길 11", "d": "동명동 인기 카페, 크로플케이크·딸기토스트, 늦게까지 영업", "rating": "방문자 리뷰 9,534", "url": "https://daejeon.ferrorium.com/12210/cafe"}, {"pid": "gyeongbuk", "cities": ["경주시"], "n": "엘로우 (LLOW)", "a": "경상북도 경주시 경감로 375-16", "d": "보문호수뷰 대형 카페, 경북 뷰 카페 100선 선정, 노키즈존", "rating": "", "url": "https://m.blog.naver.com/pizza_cider/224426474965"}, {"pid": "gyeongbuk", "cities": ["포항시"], "n": "러블랑", "a": "경상북도 포항시 북구 송라면 동해대로 3310", "d": "화진해수욕장 앞 동해 오션뷰 대형 베이커리 카페, 7번 국도 드라이브 코스", "rating": "네이버 평점 4.56, 방문자 리뷰 12,090", "url": "https://daejeon.ferrorium.com/p/cafe/1402175401"}, {"pid": "gyeongbuk", "cities": ["포항시"], "n": "어레인지먼트", "a": "경상북도 포항시 북구 흥해읍 해안로 1804", "d": "흥해 해안도로 바다 정면뷰 3층 대형 카페, 테라스·루프탑", "rating": "", "url": "https://m.blog.naver.com/lovertravel2/224218791039"}, {"pid": "gyeongbuk", "cities": ["경주시"], "n": "청수당 경주", "a": "경상북도 경주시 첨성로81번길 21-1", "d": "황리단길 정원 카페, 분위기 좋다는 후기 많음", "rating": "평점 4.2, 카카오맵 후기 313건", "url": "https://www.gajagoapp.kr/%EA%B2%BD%EC%A3%BC%ED%99%A9%EB%A6%AC%EB%8B%A8%EA%B8%B8-%EC%B9%B4%ED%8E%98"}, {"pid": "gyeongbuk", "cities": ["안동시"], "n": "카페 뒤뜰", "a": "경상북도 안동시 임동면 경동로 2214", "d": "임하댐 드라이브 코스, 오토바이·자동차 드라이브 방문 많음, 넓은 정원, 돈가스 겸 카페", "rating": "다이닝코드 4.6 (평가 3명)", "url": "https://www.diningcode.com/profile.php?rid=sb9TAfgDwsvU"}, {"pid": "gyeongnam", "cities": ["거제시"], "n": "외도널서리", "a": "경상남도 거제시 일운면 구조라로4길 21", "d": "구조라해수욕장 앞 온실 정원 오션뷰 카페, 몽돌쇼콜라 디저트", "rating": "네이버 리뷰 8,763", "url": "https://m.place.naver.com/restaurant/1866114864/home"}, {"pid": "gyeongnam", "cities": ["남해군"], "n": "남해의숲", "a": "경상남도 남해군 삼동면 독일로 152-8 1층", "d": "독일마을 인근 포레스트뷰·현무암 인테리어, 카이막·유자 메뉴", "rating": "네이버 평점 4.86, 방문자 리뷰 11,961", "url": "https://place.hongsi.io/p/fa22c903-eea3-4949-85eb-03109e0e0f3d"}, {"pid": "gyeongnam", "cities": ["통영시"], "n": "카페 녘", "a": "경상남도 통영시 용남면 남해안대로 21 더벨르타워", "d": "옛 통영타워 7층 회전 전망대 파노라마 오션뷰, 거제대교 조망", "rating": "", "url": "https://m.blog.naver.com/not_an_easy/223959683638"}, {"pid": "gyeongnam", "cities": ["통영시"], "n": "바다담", "a": "경상남도 통영시 용남면 장문로 287-92 1~2층", "d": "거제대교 인근 크루즈 모티브 대형 베이커리 오션뷰 카페, 넓은 주차장", "rating": "", "url": "https://place.hongsi.io/p/769919aa-de21-46c8-903e-28c28720af34"}, {"pid": "gyeongnam", "cities": ["거제시"], "n": "온더선셋", "a": "경상남도 거제시 사등면 성포로 65", "d": "바다 접한 루프탑, 일몰 뷰로 알려진 카페", "rating": "", "url": "https://m.blog.naver.com/jyh1751/222121555218"}, {"pid": "busan", "cities": ["영도구"], "n": "카페 385", "a": "부산광역시 영도구 태종로 539", "d": "태종로 해변 뷰 루프탑·테라스 카페, 뷰·디저트 후기 많음", "rating": "방문자 리뷰 6,726, 블로그 리뷰 2,632", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EC%B9%B4%ED%8E%98-385"}, {"pid": "busan", "cities": ["영도구"], "n": "여울 책장", "a": "부산광역시 영도구 흰여울길 381", "d": "흰여울문화마을 바다 전경 북카페", "rating": "네이버 평점 4.5, 네이버 리뷰 2,753", "url": "https://busan-where.com/food_detail?id=306"}, {"pid": "busan", "cities": ["기장군"], "n": "헤이든", "a": "부산광역시 기장군 일광읍 문오성길 22", "d": "일광 바다 파노라마뷰 대형 베이커리 카페, 대형 주차장", "rating": "네이버 평점 4.4, 리뷰 6,661", "url": "https://busan-where.com/food_list?cat=cafe&district=gijanggun"}, {"pid": "busan", "cities": ["영도구"], "n": "피아크 카페&베이커리", "a": "부산광역시 영도구 해양로195번길 180 1층·4층", "d": "오륙도·부산항대교 조망 초대형 오션뷰 베이커리 카페", "rating": "방문자 리뷰 15,985, 블로그 리뷰 3,104", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%ED%94%BC%EC%95%84%ED%81%AC-%EC%B9%B4%ED%8E%98-%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC"}, {"pid": "busan", "cities": ["수영구"], "n": "쿠타팜 테라스 광안리점", "a": "부산광역시 수영구 광안해변로 153-1 3층", "d": "광안리 해변 테라스 브런치 카페, 뷰 후기 많음", "rating": "네이버 평점 4.96, 방문자 리뷰 4,937", "url": "https://place.hongsi.io/p/7c9a9658-140f-488a-8955-022539625653"}, {"pid": "daegu", "cities": ["수성구"], "n": "브리튼헨지 수성못본점", "a": "대구광역시 수성구 수성못길 14", "d": "수성못길 브런치 카페, 시그니처 크림라떼", "rating": "네이버 평점 4.89, 방문자 리뷰 5,523", "url": "https://daejeon.ferrorium.com/p/cafe/1400220376"}, {"pid": "daegu", "cities": ["남구"], "n": "아눅 앞산", "a": "대구광역시 남구 앞산순환로 459", "d": "앞산·83타워뷰, 벚꽃 시즌 테라스 인기, 베이커리·브런치", "rating": "뽈레 4.5, 리뷰 16개", "url": "https://place.hongsi.io/p/55b93485-a5f0-4514-bf77-8e46aab7f776"}, {"pid": "daegu", "cities": ["수성구"], "n": "우즈베이커리카페수성호수점", "a": "대구광역시 수성구 수성못6길 3", "d": "수성못 베이커리·브런치 카페", "rating": "방문자 리뷰 4,232, 블로그 리뷰 927", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%EC%9A%B0%EC%A6%88%EB%B2%A0%EC%9D%B4%EC%BB%A4%EB%A6%AC%EC%B9%B4%ED%8E%98%EC%88%98%EC%84%B1%ED%98%B8%EC%88%98%EC%A0%90"}, {"pid": "daegu", "cities": ["수성구"], "n": "핸즈커피 수성못점", "a": "대구광역시 수성구 용학로 106-5 1층", "d": "수성못 인근 커피전문점, 늦게까지 영업하는 것으로 소개됨", "rating": "방문자 리뷰 3,221, 블로그 리뷰 360", "url": "https://eatrank.co.kr/%EB%A7%A4%EC%9E%A5/%ED%95%B8%EC%A6%88%EC%BB%A4%ED%94%BC-%EC%88%98%EC%84%B1%EB%AA%BB%EC%A0%90"}, {"pid": "ulsan", "cities": ["울주군"], "n": "그릿비 서생점", "a": "울산광역시 울주군 서생면 신암해안1길 4", "d": "간절곶 인근 시네마 오션뷰 대형 베이커리 카페, 삼각형 건축", "rating": "네이버 평점 4.53, 리뷰 5,808", "url": "https://www.cafezoa.com/cafe/greetvi-seosaeng"}, {"pid": "ulsan", "cities": ["북구"], "n": "라 메르 판지", "a": "울산광역시 북구 판지1길 30", "d": "정자항 인근 오션뷰 대형 베이커리 카페, 드라이브 코스", "rating": "방문자 리뷰 5,603, 블로그 리뷰 1,928", "url": "https://m.blog.naver.com/PostView.naver?blogId=rnwnfud&logNo=224269215064"}, {"pid": "ulsan", "cities": ["중구"], "n": "BCD COFFEE", "a": "울산광역시 중구 화진4길 91-2", "d": "태화강·태화루 전망 테라스 카페", "rating": "다이닝코드 4.4 (평가 16명)", "url": "https://www.diningcode.com/profile.php?rid=7WltWZoGLVKC"}, {"pid": "ulsan", "cities": ["울주군"], "n": "헤이메르", "a": "울산광역시 울주군 서생면 잿골길 72", "d": "간절곶 바다뷰 원형 건물 카페, 야외 테라스·루프탑", "rating": "다이닝코드 4.0 (평가 15명)", "url": "https://www.diningcode.com/profile.php?rid=N6H06NbIlEfp"}, {"pid": "jeju", "cities": ["제주시"], "n": "델문도", "a": "제주특별자치도 제주시 조천읍 조함해안로 519-10", "d": "함덕해변 오션뷰 테라스 대형 카페", "rating": "네이버 평점 4.36, 방문자 리뷰 22,455", "url": "https://daejeon.ferrorium.com/p/cafe/36859834"}, {"pid": "jeju", "cities": ["서귀포시"], "n": "원앤온리", "a": "제주특별자치도 서귀포시 안덕면 산방로 141", "d": "안덕면 산방산과 바다를 함께 보는 대형 오션뷰 카페, 산방산 케이크", "rating": "평점 4.4, 리뷰 약 1.8만 (맛플 표기)", "url": "https://matple.com/area/%EC%A0%9C%EC%A3%BC/%EC%84%9C%EA%B7%80%ED%8F%AC%EC%8B%9C/c/%EC%B9%B4%ED%8E%98"}, {"pid": "jeju", "cities": ["제주시"], "n": "봄날", "a": "제주특별자치도 제주시 애월읍 애월로1길 25", "d": "애월 한담해안산책로 바다 바로 옆 카페", "rating": "", "url": "https://www.diningcode.com/profile.php?rid=ksZ8j8MQX5o1"}, {"pid": "jeju", "cities": ["제주시"], "n": "하이엔드제주", "a": "제주특별자치도 제주시 애월읍 애월북서길 56", "d": "애월 한담해변 오션뷰 대형 카페, 베이커리·젤라또", "rating": "리뷰 8,987 (오늘제주 표기)", "url": "https://onuljeju.com/place/cmp00hk6k0bc0f2kfoc443pi8"}, {"pid": "jeju", "cities": ["서귀포시"], "n": "오른", "a": "제주특별자치도 서귀포시 성산읍 해맞이해안로 2714", "d": "성산읍 성산일출봉 인근 오션뷰 베이커리 카페, 오른라떼", "rating": "평점 4.9, 리뷰 10,372 (오늘제주 표기)", "url": "https://onuljeju.com/place/cmp00ivtp0pj4f2kfqi1bzanq"}, {"pid": "incheon", "cities": ["제물포구"], "n": "월만장 로드블랙", "a": "인천광역시 제물포구 월미로 255-1", "d": "월미로 255-1, 월미도 라이더 카페, 밤늦게까지 영업하는 밤바리 거점", "rating": "", "url": "https://map.naver.com/p/entry/place/1158074926"}, {"pid": "gyeonggi", "cities": ["용인시"], "n": "청토", "a": "경기도 용인시 처인구 모현읍 곡현로 399 1층", "d": "처인구 모현읍 곡현로 399, 심야 드라이브·라이더 카페, 13:00~새벽 04:00", "rating": "", "url": ""}, {"pid": "incheon", "cities": ["연수구"], "n": "송도토스트국수", "a": "인천광역시 연수구 청량로 163 1층", "d": "청량로 163 1층, 24시간 토스트", "rating": "", "url": ""}, {"pid": "incheon", "cities": ["남동구"], "n": "하이드아웃", "a": "인천광역시 남동구 비류대로 811 제2동 1층", "d": "도림동 비류대로 811 제2동 1층, 24시간 무인 라이더 카페, 주차 가능", "rating": "", "url": ""}, {"pid": "gyeonggi", "cities": ["수원시"], "n": "오늘", "a": "경기도 수원시 팔달구 정조로906번길 18-2 지하1층", "d": "정조로906번길 18-2 지하1층, 뱅쇼 맛집, 12:00–24:00, 수요일 정기휴무", "rating": "", "url": "https://naver.me/IDFUXavz"}];
 CAFES.forEach(function(c){ c.p = PROV_INDEX[c.pid]; delete c.pid; });
 
 
 </script>
 <script>
 /* 변경 기록
+   2026-12-23 카페 도로명주소·폐업 대조 9차(부산·대구·울산·제주 18곳, 완료): 피클 경북·경남 샘플 3곳(청수당 경주·카페 뒤뜰·바다담) 일치 확인. 부산 5곳(카페 385 태종로 539, 여울 책장 흰여울길 381, 헤이든 문오성길 22, 피아크 해양로195번길 180, 쿠타팜 테라스 광안해변로 153-1 3층)·대구 4곳(브리튼헨지 수성못길 14, 아눅 앞산 앞산순환로 459, 우즈베이커리 수성못6길 3, 핸즈커피 용학로 106-5)·울산 4곳(그릿비 신암해안1길 4, 라 메르 판지 판지1길 30, BCD COFFEE 화진4길 91-2, 헤이메르 잿골길 72)·제주 5곳(델문도 조함해안로 519-10, 원앤온리 산방로 141, 봄날 애월로1길 25, 하이엔드제주 애월북서길 56, 오른 해맞이해안로 2714) 도로명주소 반영, 쿠타팜·아눅·봄날 URL 단일 플레이스 교체. 카페 99곳 전부 도로명주소 보유, 공개본 미반영.
+   2026-12-23 카페 도로명주소·폐업 대조 8차(경북·경남 10곳+베이트): 피클 담양카페 베이트(베이티/beit) 추월산로 883-11 1~3층·영업 확인 반영, 네이버 플레이스 링크 교체. 경북 5곳(엘로우 경감로 375-16, 러블랑 동해대로 3310, 어레인지먼트 해안로 1804, 청수당 경주 첨성로81번길 21-1, 카페 뒤뜰 경동로 2214)·경남 5곳(외도널서리 구조라로4길 21, 남해의숲 독일로 152-8, 카페 녘 남해안대로 21, 바다담 장문로 287-92, 온더선셋 성포로 65) 도로명주소 반영, 남해의숲·바다담 URL 단일 플레이스 교체, 공개본 미반영.
+   2026-12-23 카페 도로명주소·폐업 대조 7차(전남·광주 10곳): 피클 전북 확정 반영(한스 커피 함파우길 65-15, 카페 라파르 장자도2길 31 기존값 유지, 제목 두바퀴 여행 확정 확인). 전남·광주 카페 11곳 중 10곳 도로명주소 반영(힐론카페 안산1길 62, 모이핀 오션점 무술목길 50, 카페 라피끄 무술목길 142-1, 카페 델마르 해양대학로 77, 대반동201 해양대학로 59, 춘운서옥 송재로 211-9, 카페 오곡 오실길 117-5, 호양호림 우월순길 4, 라이드올스테이카페클럽 동명 중앙로252번길 15, 피스풀하우스 동명로14번길 11), 담양카페 베이트는 주소·영업 미확인이라 삭제 없이 검수 요청, 힐론카페·카페 라피끄·대반동201·춘운서옥 URL 단일 플레이스 교체, 공개본 미반영.
    2026-12-23 카페 도로명주소·폐업 대조 6차(전북 9곳): 피클 충청권 3곳 피드백 반영(리온카페 안면도점 수해길 295-23 1층, 스프링벅커피 앤 크로와상 테크노4로 98-8 101호, 빈스텔라 태산로 155 확정 유지). 전북 카페 9곳 도로명주소 반영(카페 한올 창포길 49-10, 추탄1438 추천로 48-10, 전주한옥마을 전망대카페 어진길 15, 카페신민회 구영7길 55, 카페 라파르 장자도2길 31, 빈타이 남원점 광한서로 39, 한스 커피 함파우길 65-15[65-13과 갈려 검수 요청], 물랑무주 장삼재로 151-5 1층, 무심원 무설로 1338-1), 카페신민회·카페 라파르 URL 단일 플레이스 교체, 공개본 미반영.
    2026-12-23 카페 도로명주소·폐업 대조 5차(충청권 12곳): 피클·클로드 강원 검수 확정(테라로사 현천길 7 유지), 클로드 피드백으로 팔당 2개 코스에 팔당댐 관리교 2026년 말까지 차량 통행금지·팔당대교 이용 안내와 동선 표기 수정, 파주 코스에서 통일대교(민통선 검문소) 동선 제외(임진각·반구정까지). 유지님 지시로 이벤트성 카테고리(칩·카드) 제거. 충청권 카페 10곳 도로명주소 반영(핀스커피 해솔1길 27-29, 안낙 신정로 496-2, 썬셋클리프 만리포2길 235-22 지하1층, 탑뷰카페 중앙탑길 99, 커피단월 충원대로 55, 콘크리트월 청풍호로 1566, 도깨비 카페 두산길 254-6, 롤라 회남로275번길 123, 헤이믈 고운한옥1길 3, 빈스텔라 태산로 155), 리온카페 안면도점·스프링벅커피 앤 크로와상은 도로명주소 미확인으로 검수 요청, 공개본 미반영.
    2026-12-23 카페 도로명주소·폐업 대조 4차(강원 7곳): 피클 10:28 경기 5곳 확정 반영(477롱블랙 금포로 485-22 2층으로 이전, 뱅어스·청토·오늘 영업 확인, 리버레인 북한강로 2141-3), 강원 7곳 전부 영업 확인·도로명주소 반영(태시트 청간정길 25-2, 셜터 청호해안길 97, 바다정원 버리깨길 23, 테라로사 현천길 7[일부 자료 25와 갈림], 툇마루 난설헌로 232, 카페 곳; 진리해변길 143, 어나더블루 장사항해안길 61), 카페 곳;/어나더블루 모음 URL 단일 플레이스로 교체, 공개본 미반영.
@@ -1184,14 +1235,6 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
        칸은 6칸 고정이고 후보는 칸 뒤에 숨어요. */
     candidates = cityPool(idx);
     buildWheel($("rotor1"), PHRASE, PALETTE);
-    var id = REGIONS[idx].id;
-    $("poolNote").textContent = id === "sejong"
-      ? "세종특별자치시는 기초자치단체가 없어서 세종시 자체가 6칸 뒤에 숨어 있어요"
-      : id === "jeju"
-        ? "제주특별자치도는 기초자치단체가 없어서 행정시 제주시·서귀포시 2개가 6칸 뒤에 숨어 있어요"
-        : REGIONS[idx].name + " 기초자치단체 전체 " + candidates.length + "개 " + unitFor(idx) +
-          " 전부가 6칸 뒤에 숨어 있어요 (코스가 없는 곳도 뽑힐 수 있어요)";
-    $("chance1").textContent = "어 / 디 / 로 / 갈 / 까 / ? — 돌릴 때마다 후보가 새로 섞여요 (기회 1번)";
     var btn = $("spin1");
     btn.disabled = false;
     btn.textContent = "2번 돌리기 (" + (id === "sejong" ? "세종시 자체" : unitFor(idx)) + ")";
@@ -1201,14 +1244,12 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     var btn = $("spin0");
     btn.disabled = true;
     btn.textContent = "돌아가는 중…";
-    $("chance0").textContent = "어디로 갈까… 후보를 새로 섞어 뽑는 중이에요";
     var draw = drawHidden(WHEEL_IDX);
     var idx = draw.item;
     spinTo(0, draw.segment, PHRASE.length, function(){
       regionResult = idx;
       buildWheel($("rotor0"), PHRASE, PALETTE);
       btn.textContent = "1번 뽑기 완료 · " + REGIONS[idx].name;
-      $("chance0").textContent = "기회 사용 완료 — 결과는 그대로 남아 있어요";
       renderRegionResult();
       setupCityWheel(idx);
       regionFilter = idx; cityFilter = null; fallbackNotice = null;
@@ -1220,13 +1261,11 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     var btn = $("spin1");
     btn.disabled = true;
     btn.textContent = "돌아가는 중…";
-    $("chance1").textContent = "어디로 갈까… 후보를 새로 섞어 뽑는 중이에요";
     var draw = drawHidden(candidates);
     spinTo(1, draw.segment, PHRASE.length, function(){
       cityResult = draw.item;
       buildWheel($("rotor1"), PHRASE, PALETTE);
       btn.textContent = "2번 뽑기 완료 · " + cityResult.name;
-      $("chance1").textContent = "기회 사용 완료 — 결과는 그대로 남아 있어요";
       renderCityResult();
       renderFinal();
       regionFilter = regionResult;
@@ -1238,6 +1277,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
           "에는 아직 코스가 없어서 " + REGIONS[regionResult].name + " 전체 코스를 보고 있어요";
       }
       buildChips(); render();
+      if(window.__dubakwiRoomPick) window.__dubakwiRoomPick();
     });
   }
   $("spin0").addEventListener("click", spinRegion);
@@ -1249,12 +1289,10 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     var b0 = $("spin0"), b1 = $("spin1");
     b0.disabled = false; b0.textContent = "1번 돌리기 (광역자치단체)";
     b1.disabled = true; b1.textContent = "1번 먼저 돌리기";
-    $("chance0").textContent = "어 / 디 / 로 / 갈 / 까 / ? — 돌리면 지역이 공개돼요";
-    $("chance1").textContent = "어 / 디 / 로 / 갈 / 까 / ? — 1번을 먼저 돌려주세요";
-    $("poolNote").textContent = "1번에서 뽑힌 지역의 기초자치단체 전부가 6칸 뒤에 숨어 있어요 (서울 25개 구, 경기 31개 시·군처럼 전부요)";
     $("result0").classList.remove("show"); $("result0").innerHTML = "";
     $("result1").classList.remove("show"); $("result1").innerHTML = "";
     $("compareBox").classList.remove("show");
+    if(window.__dubakwiRoomClearPick) window.__dubakwiRoomClearPick();
     regionFilter = -1; cityFilter = null; fallbackNotice = null; query = ""; level = "";
     $("searchInput").value = ""; $("levelSelect").value = "";
     buildChips(); render();
@@ -1966,6 +2004,231 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
       (query ? ' · "' + query + '" 검색' : "") +
       (level ? " · 난이도 " + level : "");
   }
+
+  /* ---------- 함께 뽑기 방 (공개 MQTT 브로커, 계정·키 불필요) ----------
+     방 코드가 곧 토픽 이름이라, 코드를 아는 사람만 같은 방을 구독해요.
+     각자 뽑은 지역은 retained 메시지로 올려서 늦게 들어온 사람도 바로 봐요.
+     공개 브로커라 누구나 토픽을 읽을 수 있으니 개인정보는 올리지 않아요. */
+  var ROOM_BROKERS = [
+    "wss://broker.emqx.io:8084/mqtt",
+    "wss://broker.hivemq.com:8884/mqtt"
+  ];
+  var ROOM_TTL = 24 * 60 * 60 * 1000; /* 하루 지난 뽑기는 무시 */
+  var room = { code:null, client:null, picks:{}, winner:null, connected:false };
+  function roomClientId(){
+    var id = null;
+    try { id = localStorage.getItem("dubakwi-client-id"); } catch(e){}
+    if(!id){
+      id = "u" + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+      try { localStorage.setItem("dubakwi-client-id", id); } catch(e){}
+    }
+    return id;
+  }
+  var ROOM_ME = roomClientId();
+  function roomNick(){
+    var v = ($("roomNick").value || "").trim().slice(0,12);
+    return v || "라이더";
+  }
+  function roomTopic(kind, who){
+    return "dubakwi-travel/v1/room/" + room.code + "/" + kind + (who ? "/" + who : "");
+  }
+  function roomStatus(msg){ $("roomStatus").textContent = msg || ""; }
+  function roomDest(){
+    if(regionResult === null || !cityResult) return null;
+    var rn = REGIONS[regionResult].name;
+    return cityResult.name === rn ? rn : rn + " " + cityResult.name;
+  }
+  function roomPublishPick(){
+    if(!room.client || !room.connected) return;
+    var dest = roomDest();
+    if(!dest) return;
+    room.client.publish(roomTopic("pick", ROOM_ME), JSON.stringify({
+      nick: roomNick(), dest: dest, ts: Date.now()
+    }), { retain:true, qos:1 });
+  }
+  function roomClearPick(){
+    if(!room.client || !room.connected) return;
+    room.client.publish(roomTopic("pick", ROOM_ME), "", { retain:true, qos:1 });
+  }
+  window.__dubakwiRoomPick = roomPublishPick;
+  window.__dubakwiRoomClearPick = roomClearPick;
+
+  function roomRender(){
+    var list = $("roomPicks");
+    var ids = Object.keys(room.picks).sort(function(a,b){
+      return room.picks[a].ts - room.picks[b].ts; });
+    if(!room.code){ list.innerHTML = ""; }
+    else if(!ids.length){
+      list.innerHTML = '<li><span class="who">아직 뽑은 사람이 없어요</span>' +
+        '<span class="dest">돌림판을 돌려보세요</span></li>';
+    } else {
+      list.innerHTML = ids.map(function(id){
+        var pk = room.picks[id];
+        var won = room.winner && room.winner.pickId === id &&
+          room.winner.ts >= pk.ts;
+        return '<li class="' + (id === ROOM_ME ? "me " : "") + (won ? "won" : "") + '">' +
+          '<span class="who">' + esc(pk.nick) + (id === ROOM_ME ? " (나)" : "") + '</span>' +
+          '<span class="dest">' + esc(pk.dest) + '</span></li>';
+      }).join("");
+    }
+    $("roomDrawRow").classList.toggle("room-hidden", !room.code || !ids.length);
+    var w = room.winner;
+    var showW = !!(room.code && w && Date.now() - w.ts < ROOM_TTL);
+    $("roomWinner").classList.toggle("show", showW);
+    if(showW){
+      $("roomWinnerDest").textContent = w.dest;
+      $("roomWinnerBy").textContent = w.nick + "님이 뽑았어요 · " +
+        new Date(w.ts).toLocaleTimeString("ko-KR", {hour:"2-digit", minute:"2-digit"});
+    }
+  }
+  function roomHandle(topic, payload){
+    var parts = topic.split("/");
+    var kind = parts[parts.length - 2], who = parts[parts.length - 1];
+    if(parts[parts.length - 1] === "winner"){ kind = "winner"; who = null; }
+    var text = payload ? payload.toString() : "";
+    if(kind === "pick"){
+      if(!text){ delete room.picks[who]; roomRender(); return; }
+      try {
+        var pk = JSON.parse(text);
+        if(pk && typeof pk.dest === "string" && typeof pk.ts === "number" &&
+           Date.now() - pk.ts < ROOM_TTL){
+          room.picks[who] = { nick:String(pk.nick || "라이더").slice(0,12),
+                              dest:pk.dest.slice(0,40), ts:pk.ts };
+        }
+      } catch(e){}
+      roomRender();
+    } else if(kind === "winner"){
+      if(!text){ room.winner = null; roomRender(); return; }
+      try {
+        var w = JSON.parse(text);
+        if(w && typeof w.dest === "string" && typeof w.ts === "number"){
+          room.winner = { dest:w.dest.slice(0,40),
+                          nick:String(w.nick || "라이더").slice(0,12),
+                          pickId:String(w.pickId || ""), ts:w.ts };
+        }
+      } catch(e){}
+      roomRender();
+    }
+  }
+  function roomLoadMqtt(done){
+    if(window.mqtt) return done(true);
+    var sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";
+    sc.onload = function(){ done(!!window.mqtt); };
+    sc.onerror = function(){ done(false); };
+    document.head.appendChild(sc);
+  }
+  function roomConnect(brokerIdx){
+    if(!room.code) return;
+    roomStatus("방에 연결하는 중…");
+    var client = window.mqtt.connect(ROOM_BROKERS[brokerIdx], {
+      clientId: "dubakwi-" + ROOM_ME + "-" + Math.random().toString(36).slice(2,6),
+      clean: true, connectTimeout: 8000, reconnectPeriod: 4000
+    });
+    room.client = client;
+    var settled = false;
+    client.on("connect", function(){
+      settled = true;
+      room.connected = true;
+      client.subscribe([roomTopic("pick") + "/+", roomTopic("winner")], { qos:1 });
+      roomStatus("연결됐어요. 링크를 공유하고 각자 돌림판을 돌려보세요.");
+      roomPublishPick(); /* 방 들어오기 전에 뽑아둔 게 있으면 바로 올려요 */
+    });
+    client.on("message", roomHandle);
+    client.on("offline", function(){
+      room.connected = false;
+      roomStatus("연결이 끊겼어요. 다시 연결하는 중…");
+    });
+    client.on("error", function(){
+      if(settled || !room.code) return;
+      settled = true;
+      try { client.end(true); } catch(e){}
+      if(brokerIdx + 1 < ROOM_BROKERS.length) roomConnect(brokerIdx + 1);
+      else roomStatus("실시간 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.");
+    });
+  }
+  function roomJoin(code){
+    room.code = code;
+    room.picks = {}; room.winner = null;
+    $("roomCodeText").textContent = code;
+    $("roomJoinRow").classList.add("room-hidden");
+    $("roomInRoom").classList.remove("room-hidden");
+    roomRender();
+    roomStatus("실시간 기능을 불러오는 중…");
+    try { localStorage.setItem("dubakwi-room-nick", roomNick()); } catch(e){}
+    roomLoadMqtt(function(ok){
+      if(!ok){ roomStatus("실시간 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
+      roomConnect(0);
+    });
+  }
+  function roomLeave(){
+    if(room.client){
+      roomClearPick();
+      var c = room.client;
+      setTimeout(function(){ try { c.end(true); } catch(e){} }, 300);
+    }
+    room.code = null; room.client = null; room.connected = false;
+    room.picks = {}; room.winner = null;
+    $("roomJoinRow").classList.remove("room-hidden");
+    $("roomInRoom").classList.add("room-hidden");
+    roomStatus("");
+    roomRender();
+    if(window.history && history.replaceState){
+      history.replaceState(null, "", location.pathname);
+    }
+  }
+  function roomMakeCode(){
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; /* 헷갈리는 글자 제외 */
+    var out = "";
+    for(var i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+  $("roomCreateBtn").addEventListener("click", function(){
+    var code = roomMakeCode();
+    if(window.history && history.replaceState){
+      history.replaceState(null, "", location.pathname + "?room=" + code);
+    }
+    roomJoin(code);
+  });
+  $("roomLeaveBtn").addEventListener("click", roomLeave);
+  $("roomCopyBtn").addEventListener("click", function(){
+    var url = location.origin + location.pathname + "?room=" + room.code;
+    function done(){ roomStatus("링크를 복사했어요. 카톡 등에 붙여넣어 공유하세요."); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done, function(){
+        roomStatus("복사가 안 됐어요. 주소창의 링크를 직접 복사해 주세요: " + url);
+      });
+    } else {
+      roomStatus("주소창의 링크를 직접 복사해 주세요: " + url);
+    }
+  });
+  $("roomDrawBtn").addEventListener("click", function(){
+    var ids = Object.keys(room.picks);
+    if(!ids.length || !room.client || !room.connected) return;
+    var pickId = ids[Math.floor(Math.random() * ids.length)];
+    room.client.publish(roomTopic("winner"), JSON.stringify({
+      dest: room.picks[pickId].dest, nick: roomNick(),
+      pickId: pickId, ts: Date.now()
+    }), { retain:true, qos:1 });
+  });
+  $("roomNick").addEventListener("change", function(){
+    try { localStorage.setItem("dubakwi-room-nick", roomNick()); } catch(e){}
+    roomPublishPick();
+  });
+  /* 링크(?room=코드)로 들어오면 바로 그 방에 들어가고 돌림판을 펼쳐요 */
+  (function roomInit(){
+    try {
+      var savedNick = localStorage.getItem("dubakwi-room-nick");
+      if(savedNick) $("roomNick").value = savedNick;
+    } catch(e){}
+    var m = /[?&]room=([A-Za-z0-9]{4,16})/.exec(location.search);
+    if(m){
+      var chk = $("gachaCheck");
+      if(chk && !chk.checked){ chk.checked = true; chk.dispatchEvent(new Event("change")); }
+      roomJoin(m[1].toUpperCase());
+    }
+  })();
+
   buildChips();
   render();
 })();
