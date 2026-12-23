@@ -285,6 +285,8 @@
   .room-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .room-row input{flex:1 1 130px;min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.25);
     background:rgba(0,0,0,.25);color:var(--dash-ink);padding:8px 12px;font:inherit;font-size:14px}
+  .room-row input[type="checkbox"]{flex:none;width:20px;height:20px;min-height:0;padding:0}
+  .room-host-label{display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:42px;white-space:nowrap;flex:none}
   .room-btn{min-height:42px;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;
     font-weight:800;cursor:pointer;background:var(--accent);color:#fff}
   .room-btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.35);color:var(--dash-ink)}
@@ -335,7 +337,7 @@
       <div id="roomJoinRow">
         <div class="room-row">
           <input id="roomNick" type="text" maxlength="12" placeholder="닉네임 (예: 라이더1)" aria-label="닉네임" />
-          <label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:42px"><input id="roomHostCheck" type="checkbox" /> 방장이에요</label>
+          <label class="room-host-label"><input id="roomHostCheck" type="checkbox" /><span style="white-space:nowrap;flex:none">방장</span></label>
           <button class="room-btn" id="roomCreateBtn" type="button" disabled>방 만들기</button>
         </div>
         <div class="room-row" style="margin-top:8px">
@@ -349,6 +351,7 @@
         </div>
         <div class="room-row" style="margin-top:8px">
           <button class="room-btn" id="roomCopyBtn" type="button">링크 복사</button>
+          <button class="room-btn" id="roomCopyCodeBtn" type="button">코드 복사</button>
           <button class="room-btn ghost" id="roomLeaveBtn" type="button">방 나가기</button>
           <button class="room-btn ghost" id="roomCloseBtn" type="button">방 닫기</button>
         </div>
@@ -2564,26 +2567,37 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
        !window.confirm("방을 닫으면 모두에게 방 내용이 사라져요. 닫을까요?")) return;
     roomExpireRoom(true);
   });
-  $("roomCopyBtn").addEventListener("click", function(){
-    var url = roomUrl();
-    function done(){ roomStatus("링크를 복사했어요. 카톡 등에 붙여넣어 공유하세요."); }
+  function roomCopyText(text, doneMsg, failMsg){
+    function done(){ roomStatus(doneMsg); }
     function fallback(){ /* 카톡 인앱 브라우저 등 clipboard API가 막힌 경우 */
       var ta = document.createElement("textarea");
-      ta.value = url; ta.setAttribute("readonly", "");
+      ta.value = text; ta.setAttribute("readonly", "");
       ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta);
-      ta.select(); ta.setSelectionRange(0, url.length);
+      ta.select(); ta.setSelectionRange(0, text.length);
       var ok = false;
       try { ok = document.execCommand("copy"); } catch(e){}
       document.body.removeChild(ta);
       if(ok) done();
-      else roomStatus("복사가 안 됐어요. 이 링크를 길게 눌러 복사해 주세요: " + url);
+      else roomStatus(failMsg + text);
     }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(url).then(done, fallback);
+      navigator.clipboard.writeText(text).then(done, fallback);
     } else {
       fallback();
     }
+  }
+  $("roomCopyBtn").addEventListener("click", function(){
+    roomCopyText(roomUrl(),
+      "링크를 복사했어요. 카톡 등에 붙여넣어 공유하세요.",
+      "복사가 안 됐어요. 이 링크를 길게 눌러 복사해 주세요: ");
+  });
+  $("roomCopyCodeBtn").addEventListener("click", function(){
+    var code = roomDisplayCode();
+    if(!code){ roomStatus("복사할 방 코드가 없어요. 방을 먼저 만들어 주세요."); return; }
+    roomCopyText(code,
+      "코드를 복사했어요. 카톡 등에 붙여넣어 공유하세요.",
+      "복사가 안 됐어요. 이 코드를 길게 눌러 복사해 주세요: ");
   });
   $("roomDrawBtn").addEventListener("click", function(){
     var ids = Object.keys(room.picks);
