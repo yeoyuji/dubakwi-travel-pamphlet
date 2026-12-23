@@ -2017,15 +2017,16 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
 
   /* ---------- 함께 뽑기 방 (공개 MQTT 브로커, 계정·키 불필요) ----------
      방 코드가 곧 입장 열쇠예요. 코드 없이는 입장할 수 없고,
-     뽑은 지역·당첨 결과·방 정보는 방 코드로 암호화(AES-GCM)해서 올려서
-     코드를 모르는 사람은 서버에 남은 내용을 봐도 읽을 수 없어요.
+     뽑은 지역·당첨 결과·방 정보는 방 코드로 암호화(AES-GCM)해서 올리고,
+     토픽명에도 코드 원문 대신 코드 해시만 넣어서, 공개 브로커를
+     와일드카드로 구독해도 코드와 내용을 알 수 없어요.
      방은 만든 뒤 24시간이 지나면 만료되고, 남은 내용은 빈 메시지로 지워요. */
   var ROOM_BROKERS = [
     "wss://broker.emqx.io:8084/mqtt",
     "wss://broker.hivemq.com:8884/mqtt"
   ];
   var ROOM_TTL = 24 * 60 * 60 * 1000; /* 방 유지 시간: 24시간 */
-  var room = { code:null, client:null, picks:{}, winner:null, connected:false,
+  var room = { code:null, topicId:null, client:null, picks:{}, winner:null, connected:false,
                expiresAt:null, createdAt:null, expired:false, closed:false,
                metaSeen:false, pendingMeta:false, expiryTimer:null, metaTimer:null };
   function roomClientId(){
@@ -2042,8 +2043,20 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     var v = ($("roomNick").value || "").trim().slice(0,12);
     return v || "라이더";
   }
+  /* 토픽명에는 방 코드 원문을 넣지 않아요. 공개 브로커에서 와일드카드로
+     구독하면 토픽 경로가 그대로 보이는데, 코드가 보이면 암호화 키까지
+     만들 수 있거든요. 토픽명은 코드의 SHA-256 해시 앞부분만 쓰고,
+     암호화 키는 다른 문자열로 따로 파생해서 해시에서 키를 알 수 없어요. */
   function roomTopic(kind, who){
-    return "dubakwi-travel/v1/room/" + room.code + "/" + kind + (who ? "/" + who : "");
+    if(!room.topicId) return null;
+    return "dubakwi-travel/v2/room/" + room.topicId + "/" + kind + (who ? "/" + who : "");
+  }
+  async function roomTopicId(code){
+    var raw = await crypto.subtle.digest("SHA-256",
+      new TextEncoder().encode("dubakwi-room-topic-v2:" + code));
+    return Array.from(new Uint8Array(raw))
+      .map(function(b){ return b.toString(16).padStart(2, "0"); })
+      .join("").slice(0, 32);
   }
   function roomStatus(msg){ $("roomStatus").textContent = msg || ""; }
   function roomDest(){
@@ -2098,7 +2111,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     return JSON.parse(new TextDecoder().decode(plain));
   }
   function roomPublish(topic, obj){
-    if(!room.client || !room.connected) return;
+    if(!topic || !room.client || !room.connected) return;
     var client = room.client;
     roomEncrypt(obj).then(function(payload){
       client.publish(topic, payload, { retain:true, qos:1 });
@@ -2107,7 +2120,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     });
   }
   function roomClearTopic(topic){
-    if(room.client && room.connected)
+    if(topic && room.client && room.connected)
       room.client.publish(topic, "", { retain:true, qos:1 });
   }
   function roomPublishMeta(){
@@ -2357,7 +2370,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     if(room.client){ try { room.client.end(true); } catch(e){} }
     if(room.expiryTimer) clearTimeout(room.expiryTimer);
     if(room.metaTimer) clearTimeout(room.metaTimer);
-    room.code = code;
+    room.code = code; room.topicId = null;
     room.client = null; room.connected = false;
     room.picks = {}; room.winner = null;
     room.expired = false; room.closed = false;
@@ -2377,9 +2390,19 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     roomArmExpiryTimer();
     roomStatus("실시간 기능을 불러오는 중…");
     try { localStorage.setItem("dubakwi-room-nick", roomNick()); } catch(e){}
-    roomLoadMqtt(function(ok){
-      if(!ok){ roomStatus("실시간 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
-      if(room.code === code) roomConnect(0);
+    if(!window.crypto || !crypto.subtle){
+      roomStatus("암호화를 쓸 수 없는 브라우저라 방에 들어갈 수 없어요. 최신 브라우저로 열어 주세요.");
+      return;
+    }
+    roomTopicId(code).then(function(topicId){
+      if(room.code !== code) return;
+      room.topicId = topicId;
+      roomLoadMqtt(function(ok){
+        if(!ok){ roomStatus("실시간 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return; }
+        if(room.code === code) roomConnect(0);
+      });
+    }).catch(function(){
+      roomStatus("방 주소를 만들지 못했어요. 새로고침해 주세요.");
     });
   }
   function roomLeave(){
@@ -2390,7 +2413,8 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     }
     if(room.expiryTimer) clearTimeout(room.expiryTimer);
     if(room.metaTimer) clearTimeout(room.metaTimer);
-    room.code = null; room.client = null; room.connected = false;
+    room.code = null; room.topicId = null;
+    room.client = null; room.connected = false;
     room.picks = {}; room.winner = null;
     room.expiresAt = null; room.createdAt = null;
     room.expired = false; room.closed = false; room.metaSeen = false;
