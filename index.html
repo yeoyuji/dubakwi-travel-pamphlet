@@ -1251,7 +1251,7 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     buildWheel($("rotor1"), PHRASE, PALETTE);
     var btn = $("spin1");
     btn.disabled = false;
-    btn.textContent = "2번 돌리기 (" + (id === "sejong" ? "세종시 자체" : unitFor(idx)) + ")";
+    btn.textContent = "2번 돌리기 (" + (REGIONS[idx].id === "sejong" ? "세종시 자체" : unitFor(idx)) + ")";
   }
   function spinRegion(){
     if(spinning[0] || regionResult !== null) return;
@@ -2393,8 +2393,8 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
       if(room.metaTimer){ clearTimeout(room.metaTimer); room.metaTimer = null; }
       if(!room.expired) roomStatus("연결이 끊겼어요. 다시 연결하는 중…");
     });
-    client.on("error", function(){
-      if(settled || !room.code) return;
+    function roomConnectFailed(){
+      if(settled || !room.code || room.client !== client) return;
       settled = true;
       /* 방을 만들 때만 예비 서버로 넘어가고, 그 서버 번호를 링크·코드에 적어요.
          입장할 때는 방이 있는 서버에 그대로 붙어 재연결해요. */
@@ -2408,7 +2408,9 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
         roomStatus("예비 서버로 방을 만들었어요. 새 방 코드를 공유해 주세요.");
       } else if(!room.expired)
         roomStatus("실시간 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. 자동으로 다시 연결을 시도해요.");
-    });
+    }
+    client.on("error", roomConnectFailed);
+    client.on("close", roomConnectFailed);
   }
   function roomJoin(code, create, brokerIdx, createdAtMs){
     /* 이전 방 연결이 남아 있으면 정리해요 */
