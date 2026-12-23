@@ -2057,19 +2057,26 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     var list = $("roomPicks");
     var ids = Object.keys(room.picks).sort(function(a,b){
       return room.picks[a].ts - room.picks[b].ts; });
-    if(!room.code){ list.innerHTML = ""; }
+    /* 닉네임·지역은 외부에서 들어오는 값이라 innerHTML 없이 textContent로만 넣어요 */
+    while(list.firstChild) list.removeChild(list.firstChild);
+    function roomLi(cls, who, dest){
+      var li = document.createElement("li");
+      if(cls) li.className = cls;
+      var w = document.createElement("span"); w.className = "who"; w.textContent = who;
+      var d = document.createElement("span"); d.className = "dest"; d.textContent = dest;
+      li.appendChild(w); li.appendChild(d); list.appendChild(li);
+    }
+    if(!room.code){ /* 비워 둠 */ }
     else if(!ids.length){
-      list.innerHTML = '<li><span class="who">아직 뽑은 사람이 없어요</span>' +
-        '<span class="dest">돌림판을 돌려보세요</span></li>';
+      roomLi("", "아직 뽑은 사람이 없어요", "돌림판을 돌려보세요");
     } else {
-      list.innerHTML = ids.map(function(id){
+      ids.forEach(function(id){
         var pk = room.picks[id];
         var won = room.winner && room.winner.pickId === id &&
           room.winner.ts >= pk.ts;
-        return '<li class="' + (id === ROOM_ME ? "me " : "") + (won ? "won" : "") + '">' +
-          '<span class="who">' + esc(pk.nick) + (id === ROOM_ME ? " (나)" : "") + '</span>' +
-          '<span class="dest">' + esc(pk.dest) + '</span></li>';
-      }).join("");
+        roomLi((id === ROOM_ME ? "me " : "") + (won ? "won" : ""),
+               pk.nick + (id === ROOM_ME ? " (나)" : ""), pk.dest);
+      });
     }
     $("roomDrawRow").classList.toggle("room-hidden", !room.code || !ids.length);
     var w = room.winner;
@@ -2086,14 +2093,23 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     var kind = parts[parts.length - 2], who = parts[parts.length - 1];
     if(parts[parts.length - 1] === "winner"){ kind = "winner"; who = null; }
     var text = payload ? payload.toString() : "";
+    /* 하루 지난 retained는 화면에서 무시하는 데서 끝내지 않고 빈 메시지로 지워요.
+       (토픽은 dubakwi-travel/v1/room/ 고유 prefix라 다른 프로젝트와 안 겹쳐요) */
+    function roomExpire(topicName){
+      if(room.client && room.connected)
+        room.client.publish(topicName, "", { retain:true, qos:1 });
+    }
     if(kind === "pick"){
       if(!text){ delete room.picks[who]; roomRender(); return; }
       try {
         var pk = JSON.parse(text);
-        if(pk && typeof pk.dest === "string" && typeof pk.ts === "number" &&
-           Date.now() - pk.ts < ROOM_TTL){
-          room.picks[who] = { nick:String(pk.nick || "라이더").slice(0,12),
-                              dest:pk.dest.slice(0,40), ts:pk.ts };
+        if(pk && typeof pk.dest === "string" && typeof pk.ts === "number"){
+          if(Date.now() - pk.ts >= ROOM_TTL || pk.ts - Date.now() > 5*60*1000){
+            delete room.picks[who]; roomExpire(topic);
+          } else {
+            room.picks[who] = { nick:String(pk.nick || "라이더").slice(0,12),
+                                dest:pk.dest.slice(0,40), ts:pk.ts };
+          }
         }
       } catch(e){}
       roomRender();
@@ -2102,9 +2118,13 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
       try {
         var w = JSON.parse(text);
         if(w && typeof w.dest === "string" && typeof w.ts === "number"){
-          room.winner = { dest:w.dest.slice(0,40),
-                          nick:String(w.nick || "라이더").slice(0,12),
-                          pickId:String(w.pickId || ""), ts:w.ts };
+          if(Date.now() - w.ts >= ROOM_TTL || w.ts - Date.now() > 5*60*1000){
+            room.winner = null; roomExpire(topic);
+          } else {
+            room.winner = { dest:w.dest.slice(0,40),
+                            nick:String(w.nick || "라이더").slice(0,12),
+                            pickId:String(w.pickId || ""), ts:w.ts };
+          }
         }
       } catch(e){}
       roomRender();
@@ -2194,12 +2214,22 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
   $("roomCopyBtn").addEventListener("click", function(){
     var url = location.origin + location.pathname + "?room=" + room.code;
     function done(){ roomStatus("링크를 복사했어요. 카톡 등에 붙여넣어 공유하세요."); }
+    function fallback(){ /* 카톡 인앱 브라우저 등 clipboard API가 막힌 경우 */
+      var ta = document.createElement("textarea");
+      ta.value = url; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, url.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta);
+      if(ok) done();
+      else roomStatus("복사가 안 됐어요. 이 링크를 길게 눌러 복사해 주세요: " + url);
+    }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(url).then(done, function(){
-        roomStatus("복사가 안 됐어요. 주소창의 링크를 직접 복사해 주세요: " + url);
-      });
+      navigator.clipboard.writeText(url).then(done, fallback);
     } else {
-      roomStatus("주소창의 링크를 직접 복사해 주세요: " + url);
+      fallback();
     }
   });
   $("roomDrawBtn").addEventListener("click", function(){
@@ -2215,6 +2245,16 @@ var POINT_COORDS = {"서울":[37.57761,126.9769],"팔당대교":[37.54578,127.23
     try { localStorage.setItem("dubakwi-room-nick", roomNick()); } catch(e){}
     roomPublishPick();
   });
+  /* 폰 화면을 껐다 켜거나 앱을 오가면 소켓이 죽어 있을 수 있어 바로 재연결해요 */
+  function roomWake(){
+    if(!room.code || !room.client || room.connected) return;
+    try { room.client.reconnect(); } catch(e){}
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") roomWake();
+  });
+  window.addEventListener("online", roomWake);
+  window.addEventListener("pageshow", roomWake);
   /* 링크(?room=코드)로 들어오면 바로 그 방에 들어가고 돌림판을 펼쳐요 */
   (function roomInit(){
     try {
